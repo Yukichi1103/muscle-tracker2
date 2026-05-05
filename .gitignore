@@ -1,6 +1,6 @@
 # ignore everything
 *
 
-# except bodyforge.html
-!bodyforge.html
+# except index.html
+!index.html
 !.gitignore
