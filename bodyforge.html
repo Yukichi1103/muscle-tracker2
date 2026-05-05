@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BODY FORGE — 自重トレーニング管理</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #06060f;
+  --panel: rgba(8, 12, 32, 0.85);
+  --border: rgba(0, 210, 255, 0.25);
+  --cyan: #00d2ff;
+  --purple: #a855f7;
+  --green: #00ff99;
+  --red: #ff3366;
+  --yellow: #ffcc00;
+  --text: #ddeeff;
+  --dim: rgba(200, 220, 255, 0.45);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* grid bg */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,210,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,210,255,.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events: none; z-index: 0;
+}
+
+/* scanline */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,0,0,.06) 3px, rgba(0,0,0,.06) 4px
+  );
+  pointer-events: none; z-index: 9999;
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px; position: relative; z-index: 1; }
+
+/* ── HEADER ── */
+header { text-align: center; padding: 28px 0 18px; margin-bottom: 24px; }
+
+.logo {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  letter-spacing: .35em;
+  background: linear-gradient(120deg, var(--cyan) 30%, var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 18px rgba(0,210,255,.55));
+  animation: glitch 6s infinite;
+}
+
+@keyframes glitch {
+  0%,94%,100% { filter: drop-shadow(0 0 18px rgba(0,210,255,.55)); }
+  95% { filter: drop-shadow(-2px 0 0 #ff3366) drop-shadow(2px 0 0 #00d2ff); }
+  97% { filter: drop-shadow(2px 0 0 #ff3366) drop-shadow(-2px 0 0 #00d2ff); }
+}
+
+.subtitle { color: var(--dim); letter-spacing: .2em; font-size: .75rem; margin-top: 6px; }
+
+.level-badge {
+  display: inline-flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 50px; padding: 12px 28px; margin-top: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 30px rgba(0,210,255,.07);
+}
+
+.badge-block { text-align: center; }
+.badge-label { font-size: .65rem; color: var(--dim); letter-spacing: .15em; margin-bottom: 3px; }
+.badge-val {
+  font-size: 1.6rem; font-weight: 900; color: var(--cyan);
+  text-shadow: 0 0 14px rgba(0,210,255,.7);
+}
+
+.xp-wrap { width: 160px; }
+.xp-track { height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  border-radius: 3px;
+  transition: width .7s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 0 8px var(--cyan);
+}
+.xp-txt { font-size: .62rem; color: var(--dim); margin-top: 4px; text-align: right; }
+
+/* ── NAV ── */
+nav {
+  display: flex; gap: 6px; margin-bottom: 22px;
+  background: var(--panel); padding: 7px;
+  border-radius: 14px; border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.nb {
+  flex: 1; padding: 11px 6px;
+  background: transparent; border: 1px solid transparent; border-radius: 9px;
+  color: var(--dim); cursor: pointer;
+  font-size: .82rem; letter-spacing: .08em;
+  transition: all .25s; position: relative; overflow: hidden;
+}
+.nb::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,210,255,.1), rgba(168,85,247,.1));
+  opacity: 0; transition: opacity .25s;
+}
+.nb:hover::before { opacity: 1; }
+.nb.active {
+  color: var(--cyan); border-color: var(--border);
+  background: rgba(0,210,255,.06);
+  box-shadow: 0 0 16px rgba(0,210,255,.18);
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px;
+  backdrop-filter: blur(12px); margin-bottom: 18px;
+  transition: border-color .3s;
+}
+.panel:hover { border-color: rgba(0,210,255,.4); }
+
+.panel-title {
+  font-size: .7rem; letter-spacing: .22em; color: var(--cyan);
+  text-transform: uppercase; margin-bottom: 18px;
+  padding-bottom: 11px; border-bottom: 1px solid var(--border);
+}
+
+/* ── TABS ── */
+.tab { display: none; }
+.tab.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* ── FORM ── */
+.form-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 12px; align-items: end;
+}
+
+label { display: block; font-size: .72rem; color: var(--dim); letter-spacing: .1em; margin-bottom: 5px; }
+
+select, input[type="number"], input[type="text"], input[type="date"] {
+  width: 100%; background: rgba(0,0,0,.45); border: 1px solid var(--border);
+  border-radius: 9px; color: var(--text); padding: 10px 13px;
+  font-size: .88rem; outline: none; transition: all .25s;
+}
+select:focus, input:focus {
+  border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,210,255,.22);
+}
+select option { background: #0a0f24; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 11px 22px; border: none; border-radius: 9px;
+  cursor: pointer; font-size: .88rem; font-weight: 700;
+  letter-spacing: .05em; transition: all .25s; position: relative; overflow: hidden;
+}
+.btn::after {
+  content: ''; position: absolute; top:50%; left:50%;
+  width:0; height:0; background: rgba(255,255,255,.2); border-radius: 50%;
+  transform: translate(-50%,-50%); opacity:0;
+  transition: width .5s, height .5s, opacity .5s;
+}
+.btn:active::after { width:220px; height:220px; opacity:0; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  color: #000; box-shadow: 0 4px 22px rgba(0,210,255,.28);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,210,255,.5); }
+.btn-primary:active { transform: none; }
+
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border); color: var(--text);
+}
+.btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(0,210,255,.18); }
+
+.btn-del {
+  background: transparent; border: 1px solid rgba(255,51,102,.35); color: var(--red);
+  padding: 5px 11px; font-size: .76rem; border-radius: 7px;
+}
+.btn-del:hover { background: rgba(255,51,102,.1); box-shadow: 0 0 10px rgba(255,51,102,.3); }
+
+/* ── DATE NAV ── */
+.date-nav { display: flex; align-items: center; gap: 12px; }
+.date-display { flex:1; text-align:center; font-size:1rem; font-weight:600; color:var(--cyan); }
+
+/* ── SESSION LIST ── */
+.session-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px;
+  background: rgba(0,0,0,.32); border: 1px solid rgba(0,210,255,.1);
+  border-radius: 11px; margin-bottom: 8px;
+  transition: all .25s; animation: slideIn .25s ease;
+}
+@keyframes slideIn { from { opacity:0; transform:translateX(-16px); } to { opacity:1; transform:none; } }
+.session-item:hover { border-color: var(--border); background: rgba(0,210,255,.04); }
+
+.session-ex { font-weight:600; color:var(--cyan); font-size:.9rem; }
+.session-sub { font-size:.78rem; color:var(--dim); margin-top:2px; }
+.session-total { font-size:1.15rem; font-weight:900; color:var(--green); text-shadow:0 0 10px rgba(0,255,153,.4); }
+
+/* ── DAY TOTAL ── */
+.day-footer {
+  display:none; text-align:right; margin-top:14px; padding-top:14px;
+  border-top:1px solid var(--border);
+}
+.day-footer span { color:var(--dim); font-size:.82rem; }
+.day-num { font-size:1.5rem; font-weight:900; color:var(--green); }
+
+/* ── STATS GRID ── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
+
+.stat-card {
+  background: rgba(0,0,0,.38); border: 1px solid var(--border);
+  border-radius: 13px; padding: 20px; text-align: center;
+  transition: all .3s; position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+}
+.stat-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,210,255,.18); border-color:var(--cyan); }
+
+.stat-val {
+  font-size: 1.9rem; font-weight:900;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.stat-lbl { font-size:.68rem; color:var(--dim); letter-spacing:.12em; margin-top:4px; }
+
+/* ── CHART ── */
+.chart-box { position:relative; height:280px; }
+
+/* ── EXERCISE BREAKDOWN ── */
+.ex-row {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 0; border-bottom:1px solid rgba(255,255,255,.04);
+}
+.ex-row-name { width:110px; font-size:.83rem; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ex-bar-bg { flex:1; height:7px; background:rgba(255,255,255,.05); border-radius:4px; overflow:hidden; }
+.ex-bar-fill { height:100%; border-radius:4px; transition:width .8s cubic-bezier(.4,0,.2,1); }
+.ex-row-cnt { width:72px; text-align:right; font-size:.83rem; color:var(--cyan); font-weight:700; }
+
+/* ── LEVEL GRID ── */
+.lv-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(56px,1fr)); gap:8px; }
+
+.lv-pip {
+  aspect-ratio:1; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:.72rem; font-weight:800; border:1px solid; transition:all .3s; cursor:default;
+}
+.lv-pip.done { background:rgba(0,210,255,.12); border-color:var(--cyan); color:var(--cyan); }
+.lv-pip.now {
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  border-color:var(--cyan); color:#000;
+  animation:lvpulse 2s infinite;
+}
+.lv-pip.lock { background:rgba(255,255,255,.02); border-color:rgba(255,255,255,.08); color:rgba(255,255,255,.18); }
+@keyframes lvpulse {
+  0%,100% { box-shadow:0 0 8px rgba(0,210,255,.5); }
+  50% { box-shadow:0 0 22px rgba(0,210,255,.9), 0 0 44px rgba(168,85,247,.4); }
+}
+
+/* ── HISTORY ── */
+.hist-day { margin-bottom:20px; }
+.hist-date {
+  font-size:.73rem; color:var(--cyan); letter-spacing:.14em;
+  padding:7px 12px; background:rgba(0,210,255,.05);
+  border-left:3px solid var(--cyan); border-radius:0 8px 8px 0;
+  margin-bottom:8px;
+}
+.hist-item {
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;
+  padding:9px 13px; background:rgba(0,0,0,.2);
+  border-radius:8px; margin-bottom:5px; font-size:.83rem;
+  border:1px solid rgba(255,255,255,.04);
+}
+
+/* ── EXERCISE CHIPS ── */
+.ex-chip {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(0,0,0,.32); border:1px solid var(--border);
+  border-radius:9px; padding:8px 13px; margin:5px;
+  font-size:.83rem; transition:all .25s;
+}
+.ex-chip:hover { border-color:var(--cyan); background:rgba(0,210,255,.04); }
+.ex-chip .ex-cnt { font-size:.72rem; color:var(--dim); }
+
+/* ── ADD EX ROW ── */
+.add-row { display:flex; gap:10px; }
+.add-row input { flex:1; }
+
+/* ── EMPTY ── */
+.empty { text-align:center; padding:36px; color:var(--dim); }
+.empty-ico { font-size:2.8rem; opacity:.3; margin-bottom:8px; }
+
+/* ── TOAST ── */
+.toast {
+  position:fixed; bottom:26px; right:26px;
+  background:linear-gradient(135deg, rgba(0,210,255,.13), rgba(168,85,247,.13));
+  border:1px solid var(--cyan); border-radius:13px;
+  padding:14px 22px; font-size:.88rem; z-index:10000;
+  backdrop-filter:blur(20px); box-shadow:0 0 28px rgba(0,210,255,.25);
+  animation:toastIn .35s ease;
+  max-width:320px;
+}
+@keyframes toastIn { from { transform:translateY(16px); opacity:0; } to { opacity:1; transform:none; } }
+
+/* ── REPS FLOAT ── */
+.reps-pop {
+  position:fixed; pointer-events:none;
+  font-size:1.4rem; font-weight:900;
+  color:var(--green); text-shadow:0 0 14px rgba(0,255,153,.9);
+  animation:repsPop 1.2s ease forwards; z-index:10001;
+}
+@keyframes repsPop {
+  0%   { opacity:1; transform:translateY(0) scale(1); }
+  80%  { opacity:1; }
+  100% { opacity:0; transform:translateY(-72px) scale(1.15); }
+}
+
+/* ── LV UP OVERLAY ── */
+.lvup-overlay {
+  position:fixed; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:10002; pointer-events:none;
+  animation:lvupFade 2.8s ease forwards;
+}
+@keyframes lvupFade { 0%,100%{ opacity:0; } 12%,80%{ opacity:1; } }
+.lvup-text {
+  font-size:clamp(3rem,10vw,6rem); font-weight:900; letter-spacing:.3em;
+  background:linear-gradient(120deg,var(--cyan),var(--yellow),var(--purple));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(0,210,255,.9));
+  animation:lvupScale 2.8s ease forwards;
+}
+@keyframes lvupScale {
+  0%{ transform:scale(.3); } 20%{ transform:scale(1.18); } 35%,78%{ transform:scale(1); } 100%{ transform:scale(1.4); }
+}
+.lvup-sub { color:var(--yellow); font-size:1rem; letter-spacing:.25em; margin-top:10px; font-weight:700; }
+
+/* ── MISSION ── */
+.mission-wrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.mission-label { font-size:.68rem; color:var(--dim); letter-spacing:.12em; margin-bottom:4px; }
+.mission-name  { font-size:1rem; font-weight:700; color:var(--cyan); }
+.mission-track { flex:1; min-width:120px; }
+.mission-bar-bg   { height:8px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; margin-top:6px; }
+.mission-bar-fill { height:100%; border-radius:4px;
+  background:linear-gradient(90deg,var(--green),var(--cyan));
+  transition:width .7s cubic-bezier(.4,0,.2,1); box-shadow:0 0 8px var(--green); }
+.mission-pct  { font-size:.68rem; color:var(--dim); margin-top:4px; text-align:right; }
+.mission-done { color:var(--green); font-size:.9rem; font-weight:900; white-space:nowrap;
+  text-shadow:0 0 12px rgba(0,255,153,.6); }
+
+/* ── RESPONSIVE ── */
+@media (max-width:620px) {
+  .form-row { grid-template-columns:1fr 1fr; }
+  .form-row .btn { grid-column:span 2; }
+  .stat-grid { grid-template-columns:1fr 1fr; }
+  .level-badge { padding:12px 18px; gap:12px; }
+  .xp-wrap { width:130px; }
+  nav { flex-wrap:wrap; }
+  .nb { flex:none; width:calc(50% - 5px); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">BODY FORGE</div>
+  <div class="subtitle">自重トレーニング管理システム</div>
+  <div class="level-badge">
+    <div class="badge-block">
+      <div class="badge-label">LEVEL</div>
+      <div class="badge-val" id="hLevel">1</div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      <div class="xp-txt" id="xpTxt">0 / 100 reps</div>
+    </div>
+    <div class="badge-block">
+      <div class="badge-label">TOTAL REPS</div>
+      <div class="badge-val" id="hTotal">0</div>
+    </div>
+    <div class="badge-block">
+      <div class="badge-label">TODAY</div>
+      <div class="badge-val" id="hToday">0</div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <button class="nb active" data-tab="today">TODAY</button>
+  <button class="nb" data-tab="history">HISTORY</button>
+  <button class="nb" data-tab="stats">STATS</button>
+  <button class="nb" data-tab="exercises">EXERCISES</button>
+</nav>
+
+<!-- TODAY -->
+<div id="tab-today" class="tab active">
+  <div class="panel">
+    <div class="panel-title">日付選択</div>
+    <div class="date-nav">
+      <button class="btn btn-ghost" id="prevDay">◀</button>
+      <div class="date-display" id="dateDisp"></div>
+      <button class="btn btn-ghost" id="nextDay">▶</button>
+    </div>
+  </div>
+  <div class="panel" id="missionPanel">
+    <div class="panel-title">TODAY'S MISSION</div>
+    <div class="mission-wrap">
+      <div>
+        <div class="mission-label">TARGET EXERCISE</div>
+        <div class="mission-name" id="missionEx">—</div>
+      </div>
+      <div class="mission-track">
+        <div class="mission-label"><span id="missionDone">0</span> / <span id="missionTarget">0</span> reps</div>
+        <div class="mission-bar-bg"><div class="mission-bar-fill" id="missionFill" style="width:0%"></div></div>
+        <div class="mission-pct" id="missionPct">0%</div>
+      </div>
+      <div class="mission-done" id="missionStatus"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">ワークアウト記録</div>
+    <div class="form-row">
+      <div>
+        <label>種目</label>
+        <select id="exSel"></select>
+      </div>
+      <div>
+        <label>セット数</label>
+        <input type="number" id="setsIn" value="3" min="1" max="99">
+      </div>
+      <div>
+        <label>1セット回数</label>
+        <input type="number" id="repsIn" value="10" min="1" max="999">
+      </div>
+      <div style="padding-top:20px">
+        <button class="btn btn-primary" id="addBtn" style="width:100%;white-space:nowrap">+ ADD</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">本日のセッション</div>
+    <div id="sessionList"></div>
+    <div class="day-footer" id="dayFooter">
+      <span>本日の合計：</span>
+      <span class="day-num" id="dayNum">0</span>
+      <span> reps</span>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="tab-history" class="tab">
+  <div class="panel">
+    <div class="panel-title">トレーニング履歴</div>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="tab-stats" class="tab">
+  <div class="stat-grid" id="statGrid"></div>
+  <div class="panel">
+    <div class="panel-title">日別総回数（直近30日）</div>
+    <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">種目別推移（直近30日 / 上位5種目）</div>
+    <div class="chart-box"><canvas id="exChart"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">種目別累計回数</div>
+    <div id="exBreakdown"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">レベル進捗マップ</div>
+    <div class="lv-grid" id="lvGrid"></div>
+  </div>
+</div>
+
+<!-- EXERCISES -->
+<div id="tab-exercises" class="tab">
+  <div class="panel">
+    <div class="panel-title">種目を追加</div>
+    <div class="add-row">
+      <input type="text" id="newExIn" placeholder="例：ダイヤモンド腕立て" maxlength="20">
+      <button class="btn btn-primary" id="addExBtn">追加</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">登録済み種目</div>
+    <div id="exList"></div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── CONSTANTS ──
+const LV_THRESH = [
+  0,100,300,600,1000,1500,2200,3000,4000,5500,
+  7500,10000,13500,18000,24000,31000,40000,52000,66000,82000
+];
+const EX_COLORS = ['#00d2ff','#a855f7','#00ff99','#ff6b6b','#ffd700','#ff88cc','#88ffcc','#ffaa44'];
+const DEFAULT_EX = ['腕立て伏せ','懸垂','スクワット','ディップス','腹筋','バーピー'];
+
+// ── STATE ──
+let db = { exercises: [...DEFAULT_EX], logs: {} };
+let curDate = todayStr();
+let charts = {};
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── STORAGE ──
+function load() {
+  try { const s = localStorage.getItem('bforge'); if(s) db = JSON.parse(s); } catch(e){}
+}
+function save() { localStorage.setItem('bforge', JSON.stringify(db)); }
+
+// ── LEVEL ──
+function totalReps() {
+  return Object.values(db.logs).flat().reduce((s,e) => s + e.sets*e.reps, 0);
+}
+
+function dayReps(date) {
+  return (db.logs[date]||[]).reduce((s,e) => s + e.sets*e.reps, 0);
+}
+
+function levelOf(total) {
+  let lv = 1;
+  for(let i = LV_THRESH.length-1; i>=0; i--) {
+    if(total >= LV_THRESH[i]) { lv = i+1; break; }
+  }
+  return Math.min(lv, LV_THRESH.length);
+}
+
+function lvProgress(total) {
+  const lv = levelOf(total);
+  const cur = LV_THRESH[lv-1];
+  const nxt = LV_THRESH[lv] ?? (cur + 100000);
+  const isMax = lv >= LV_THRESH.length;
+  return { lv, pct: isMax ? 100 : (total-cur)/(nxt-cur)*100, cur: total-cur, needed: nxt-cur, isMax };
+}
+
+function exTotals() {
+  const t = {};
+  for(const day in db.logs) {
+    for(const e of db.logs[day]) t[e.exercise] = (t[e.exercise]||0) + e.sets*e.reps;
+  }
+  return t;
+}
+
+// ── HEADER ──
+function updateHeader() {
+  const tot = totalReps();
+  const lp = lvProgress(tot);
+  document.getElementById('hLevel').textContent = lp.lv;
+  document.getElementById('hTotal').textContent = tot.toLocaleString();
+  document.getElementById('hToday').textContent = dayReps(curDate).toLocaleString();
+  document.getElementById('xpFill').style.width = lp.pct + '%';
+  document.getElementById('xpTxt').textContent = lp.isMax
+    ? 'MAX LEVEL'
+    : `${lp.cur.toLocaleString()} / ${lp.needed.toLocaleString()} reps`;
+}
+
+// ── DATE ──
+function fmtDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+}
+
+function updateDateDisp() {
+  document.getElementById('dateDisp').textContent = fmtDate(curDate);
+}
+
+// ── SESSION LIST ──
+function renderSessions() {
+  const list = document.getElementById('sessionList');
+  const footer = document.getElementById('dayFooter');
+  const entries = db.logs[curDate] || [];
+
+  if(!entries.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-ico">⚡</div><div>まだ記録がありません</div></div>`;
+    footer.style.display = 'none';
+    return;
+  }
+
+  list.innerHTML = entries.map((e, i) => `
+    <div class="session-item">
+      <div>
+        <div class="session-ex">${esc(e.exercise)}</div>
+        <div class="session-sub">${e.sets} セット × ${e.reps} 回</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="session-total">${(e.sets*e.reps).toLocaleString()} reps</div>
+        <button class="btn-del" data-del="${i}">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  footer.style.display = 'block';
+  document.getElementById('dayNum').textContent = dayReps(curDate).toLocaleString();
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const el = document.getElementById('histList');
+  const dates = Object.keys(db.logs).filter(d => db.logs[d]?.length).sort().reverse();
+
+  if(!dates.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-ico">📋</div><div>まだ履歴がありません</div></div>`;
+    return;
+  }
+
+  el.innerHTML = dates.map(date => {
+    const entries = db.logs[date];
+    const tot = entries.reduce((s,e) => s+e.sets*e.reps, 0);
+    const d = new Date(date+'T00:00:00');
+    const ds = d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+    return `
+      <div class="hist-day">
+        <div class="hist-date">${esc(ds)} — <span style="color:var(--green)">${tot.toLocaleString()} reps</span></div>
+        ${entries.map(e => `
+          <div class="hist-item">
+            <span>${esc(e.exercise)}</span>
+            <span style="color:var(--dim)">${e.sets} セット × ${e.reps} 回</span>
+            <span style="color:var(--cyan)">${(e.sets*e.reps).toLocaleString()} reps</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+// ── STATS ──
+function renderStats() {
+  const tot = totalReps();
+  const lp = lvProgress(tot);
+  const activeDays = Object.keys(db.logs).filter(d => db.logs[d]?.length).length;
+  const dayVals = Object.keys(db.logs).map(d => dayReps(d)).filter(v => v>0);
+  const best = dayVals.length ? Math.max(...dayVals) : 0;
+  const avg  = dayVals.length ? Math.round(dayVals.reduce((a,b)=>a+b,0)/dayVals.length) : 0;
+
+  document.getElementById('statGrid').innerHTML = [
+    [tot.toLocaleString(), 'TOTAL REPS'],
+    [`LV.${lp.lv}`, 'CURRENT LEVEL'],
+    [activeDays, 'ACTIVE DAYS'],
+    [best.toLocaleString(), 'BEST DAY'],
+    [avg.toLocaleString(), 'AVG / DAY'],
+    [db.exercises.length, 'EXERCISES'],
+  ].map(([v,l]) => `
+    <div class="stat-card">
+      <div class="stat-val">${v}</div>
+      <div class="stat-lbl">${l}</div>
+    </div>
+  `).join('');
+
+  renderDailyChart();
+  renderExChart();
+  renderExBreakdown();
+  renderLvGrid();
+}
+
+function last30Days() {
+  const days = [];
+  for(let i=29;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  return days;
+}
+
+const chartCfg = {
+  plugins: { legend: { labels: { color:'rgba(200,220,255,.65)', font:{size:11}, padding:14 } } },
+  tooltip: { backgroundColor:'rgba(4,4,18,.92)', borderColor:'#00d2ff', borderWidth:1 }
+};
+
+function renderDailyChart() {
+  const ctx = document.getElementById('dailyChart').getContext('2d');
+  if(charts.daily) charts.daily.destroy();
+
+  const days = last30Days();
+  const vals = days.map(d => dayReps(d));
+  const labels = days.map(d => { const dt=new Date(d+'T00:00:00'); return `${dt.getMonth()+1}/${dt.getDate()}`; });
+
+  charts.daily = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: '回数',
+        data: vals,
+        backgroundColor: vals.map(v => v>0 ? 'rgba(0,210,255,.28)' : 'rgba(255,255,255,.03)'),
+        borderColor:      vals.map(v => v>0 ? '#00d2ff'           : 'rgba(255,255,255,.08)'),
+        borderWidth: 1, borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins: { ...chartCfg.plugins, legend:{display:false}, tooltip:{ ...chartCfg.tooltip, callbacks:{ label:c=>` ${c.raw.toLocaleString()} reps` } } },
+      scales: {
+        x: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} },
+        y: { grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} }
+      }
+    }
+  });
+}
+
+function renderExChart() {
+  const ctx = document.getElementById('exChart').getContext('2d');
+  if(charts.ex) charts.ex.destroy();
+
+  const days = last30Days();
+  const labels = days.map(d => { const dt=new Date(d+'T00:00:00'); return `${dt.getMonth()+1}/${dt.getDate()}`; });
+
+  const tots = exTotals();
+  const topEx = Object.entries(tots).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n])=>n);
+
+  const datasets = topEx.map((ex,i) => ({
+    label: ex,
+    data: days.map(d => (db.logs[d]||[]).filter(e=>e.exercise===ex).reduce((s,e)=>s+e.sets*e.reps,0)),
+    borderColor: EX_COLORS[i],
+    backgroundColor: EX_COLORS[i]+'22',
+    borderWidth: 2, pointRadius: 3, tension: .3, fill: false,
+  }));
+
+  charts.ex = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins: { ...chartCfg.plugins, tooltip: chartCfg.tooltip },
+      scales: {
+        x: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} },
+        y: { grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} }
+      }
+    }
+  });
+}
+
+function renderExBreakdown() {
+  const tots = exTotals();
+  const sorted = Object.entries(tots).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+
+  document.getElementById('exBreakdown').innerHTML = sorted.length
+    ? sorted.map(([name,cnt],i) => `
+        <div class="ex-row">
+          <div class="ex-row-name">${esc(name)}</div>
+          <div class="ex-bar-bg">
+            <div class="ex-bar-fill" style="width:${cnt/max*100}%;background:${EX_COLORS[i%EX_COLORS.length]}"></div>
+          </div>
+          <div class="ex-row-cnt">${cnt.toLocaleString()}</div>
+        </div>
+      `).join('')
+    : '<div class="empty">まだデータがありません</div>';
+}
+
+function renderLvGrid() {
+  const tot = totalReps();
+  const curLv = levelOf(tot);
+  document.getElementById('lvGrid').innerHTML = LV_THRESH.map((_,i) => {
+    const lv = i+1;
+    const cls = lv < curLv ? 'done' : lv === curLv ? 'now' : 'lock';
+    const tip = LV_THRESH[i].toLocaleString()+' reps';
+    return `<div class="lv-pip ${cls}" title="${tip}">${lv}</div>`;
+  }).join('');
+}
+
+// ── EXERCISE LIST ──
+function renderExList() {
+  const el = document.getElementById('exList');
+  if(!db.exercises.length) {
+    el.innerHTML = '<div class="empty">種目が登録されていません</div>'; return;
+  }
+  const tots = exTotals();
+  el.innerHTML = db.exercises.map((ex,i) => `
+    <span class="ex-chip">
+      <span>${esc(ex)}</span>
+      <span class="ex-cnt">${(tots[ex]||0).toLocaleString()} reps</span>
+      <button class="btn-del" data-del-ex="${i}">✕</button>
+    </span>
+  `).join('');
+}
+
+function updateExSel() {
+  const sel = document.getElementById('exSel');
+  const cur = sel.value;
+  sel.innerHTML = db.exercises.map(ex => `<option value="${esc(ex)}">${esc(ex)}</option>`).join('');
+  if(cur && db.exercises.includes(cur)) sel.value = cur;
+}
+
+// ── ACTIONS ──
+function addWorkout() {
+  const ex   = document.getElementById('exSel').value;
+  const sets = parseInt(document.getElementById('setsIn').value)||0;
+  const reps = parseInt(document.getElementById('repsIn').value)||0;
+  if(!ex||sets<1||reps<1) { toast('⚠️ 値を確認してください'); return; }
+
+  const prevLv = levelOf(totalReps());
+  if(!db.logs[curDate]) db.logs[curDate] = [];
+  db.logs[curDate].push({exercise:ex, sets, reps});
+  save();
+  const newLv = levelOf(totalReps());
+
+  renderSessions();
+  updateHeader();
+  renderMission();
+  showRepsPop(sets * reps);
+
+  if(newLv > prevLv) { showLvUp(newLv); toast(`🎉 LEVEL UP！ LV.${newLv} に到達！`); }
+  else toast(`✅ ${ex}  ${sets}×${reps} を記録しました`);
+}
+
+function deleteWorkout(idx) {
+  if(!db.logs[curDate]) return;
+  db.logs[curDate].splice(idx, 1);
+  if(!db.logs[curDate].length) delete db.logs[curDate];
+  save(); renderSessions(); updateHeader();
+}
+
+function addExercise() {
+  const inp = document.getElementById('newExIn');
+  const name = inp.value.trim();
+  if(!name) return;
+  if(db.exercises.includes(name)) { toast('⚠️ すでに登録されています'); return; }
+  db.exercises.push(name); save();
+  inp.value = '';
+  renderExList(); updateExSel();
+  toast(`✅ "${name}" を追加しました`);
+}
+
+function deleteExercise(idx) {
+  db.exercises.splice(idx, 1); save();
+  renderExList(); updateExSel();
+}
+
+// ── REPS POP ──
+function showRepsPop(added) {
+  const btn = document.getElementById('addBtn');
+  const rect = btn.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'reps-pop';
+  el.textContent = '+' + added.toLocaleString() + ' REPS';
+  el.style.left = (rect.left + rect.width / 2 - 55) + 'px';
+  el.style.top  = (rect.top + window.scrollY - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+// ── LV UP OVERLAY ──
+function showLvUp(lv) {
+  const el = document.createElement('div');
+  el.className = 'lvup-overlay';
+  el.innerHTML = `<div class="lvup-text">LV.${lv} UP!</div><div class="lvup-sub">LEVEL ACHIEVED</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2900);
+}
+
+// ── MISSION ──
+function getMission() {
+  const day = Math.floor(Date.now() / 86400000);
+  const exs = db.exercises.length ? db.exercises : DEFAULT_EX;
+  const ex = exs[day % exs.length];
+  const targets = [30, 50, 60, 80, 100];
+  const target = targets[day % targets.length];
+  return { ex, target };
+}
+
+function renderMission() {
+  const { ex, target } = getMission();
+  const today = todayStr();
+  const done = (db.logs[today] || [])
+    .filter(e => e.exercise === ex)
+    .reduce((s, e) => s + e.sets * e.reps, 0);
+  const pct = Math.min(Math.round(done / target * 100), 100);
+  const cleared = done >= target;
+
+  document.getElementById('missionEx').textContent = ex;
+  document.getElementById('missionTarget').textContent = target;
+  document.getElementById('missionDone').textContent = done;
+  document.getElementById('missionFill').style.width = pct + '%';
+  document.getElementById('missionPct').textContent = pct + '%';
+  document.getElementById('missionStatus').textContent = cleared ? '✓ CLEAR!' : '';
+}
+
+// ── TOAST ──
+let toastTm;
+function toast(msg) {
+  document.querySelector('.toast')?.remove();
+  clearTimeout(toastTm);
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  toastTm = setTimeout(() => {
+    t.style.transition = 'all .3s'; t.style.opacity = '0'; t.style.transform = 'translateY(12px)';
+    setTimeout(() => t.remove(), 310);
+  }, 3000);
+}
+
+// ── TAB SWITCH ──
+const TABS = ['today','history','stats','exercises'];
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+
+  if(name==='history')   renderHistory();
+  if(name==='stats')     renderStats();
+  if(name==='exercises') renderExList();
+}
+
+// ── EVENTS ──
+document.querySelectorAll('.nb').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.getElementById('prevDay').addEventListener('click', () => {
+  const d = new Date(curDate+'T00:00:00'); d.setDate(d.getDate()-1);
+  curDate = d.toISOString().split('T')[0];
+  updateDateDisp(); renderSessions(); updateHeader();
+});
+document.getElementById('nextDay').addEventListener('click', () => {
+  const d = new Date(curDate+'T00:00:00'); d.setDate(d.getDate()+1);
+  curDate = d.toISOString().split('T')[0];
+  updateDateDisp(); renderSessions(); updateHeader();
+});
+
+document.getElementById('addBtn').addEventListener('click', addWorkout);
+['setsIn','repsIn'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') addWorkout(); });
+});
+
+document.getElementById('addExBtn').addEventListener('click', addExercise);
+document.getElementById('newExIn').addEventListener('keydown', e => { if(e.key==='Enter') addExercise(); });
+
+// event delegation for delete buttons
+document.getElementById('sessionList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-del]');
+  if(btn) deleteWorkout(parseInt(btn.dataset.del));
+});
+document.getElementById('exList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-del-ex]');
+  if(btn) deleteExercise(parseInt(btn.dataset.delEx));
+});
+
+// ── INIT ──
+load();
+updateHeader();
+updateDateDisp();
+updateExSel();
+renderSessions();
+renderMission();
+</script>
+</body>
+</html>
