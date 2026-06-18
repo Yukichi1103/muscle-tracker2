@@ -164,44 +164,6 @@ button { touch-action: manipulation; font-family: inherit; }
 
 .seg-btn:hover:not(.active) { color: var(--text); }
 
-/* ── CATEGORY ── */
-.cat-row {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-}
-
-.cat-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  min-height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--text2);
-  font-size: .79rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .15s;
-  white-space: nowrap;
-}
-
-.cat-btn .icon { width: 14px; height: 14px; }
-
-.cat-btn.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.cat-btn:hover:not(.active) {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
 /* ── SPEECH WARNING ── */
 .warn-box {
   display: flex;
@@ -413,23 +375,10 @@ textarea::placeholder { color: var(--text3); }
 .phrase-item:last-child { margin-bottom: 0; }
 .phrase-item:hover { border-color: var(--border-strong); }
 
-.phrase-score {
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  font-size: .67rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text2);
-}
-
 .phrase-sub {
   font-size: .78rem;
   color: var(--text2);
   margin-bottom: 5px;
-  padding-right: 48px;
 }
 
 .phrase-main {
@@ -586,29 +535,6 @@ textarea::placeholder { color: var(--text3); }
       <button class="seg-btn" id="btnEn" onclick="setLang('en')">English</button>
     </div>
 
-    <div class="cat-row" id="catRow">
-      <button class="cat-btn active" data-cat="daily" onclick="setCat(this)">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-        日常会話
-      </button>
-      <button class="cat-btn" data-cat="travel" onclick="setCat(this)">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
-        旅行
-      </button>
-      <button class="cat-btn" data-cat="work" onclick="setCat(this)">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
-        仕事
-      </button>
-      <button class="cat-btn" data-cat="hospitality" onclick="setCat(this)">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        接客
-      </button>
-      <button class="cat-btn" data-cat="sns" onclick="setCat(this)">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-        SNS/DM
-      </button>
-    </div>
-
     <div id="speechWarn"></div>
 
     <div class="composer">
@@ -676,232 +602,28 @@ const ICONS = {
   volume2: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>',
   copy: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
   x: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
-  search: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
-  messageSquare: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   triangleAlert: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
 };
 
 // ════════════════════════════════════════
-//  DICTIONARY
+//  TRANSLATE (MyMemory Translation API — free, no API key, CORS-enabled)
 // ════════════════════════════════════════
-const DICT = {
-  daily: [
-    {ja:'こんにちは',          en:'Hello'},
-    {ja:'こんにちわ',          en:'Hello'},
-    {ja:'やあ',                en:'Hi'},
-    {ja:'おはようございます',  en:'Good morning'},
-    {ja:'おはよう',            en:'Good morning'},
-    {ja:'こんばんは',          en:'Good evening'},
-    {ja:'おやすみなさい',      en:'Good night'},
-    {ja:'おやすみ',            en:'Good night'},
-    {ja:'ありがとうございます', en:'Thank you very much'},
-    {ja:'ありがとう',          en:'Thank you'},
-    {ja:'どうもありがとう',    en:'Thank you so much'},
-    {ja:'どういたしまして',    en:"You're welcome"},
-    {ja:'いえいえ',            en:"Not at all"},
-    {ja:'すみません',          en:'Excuse me'},
-    {ja:'ごめんなさい',        en:"I'm sorry"},
-    {ja:'申し訳ありません',    en:'I sincerely apologize'},
-    {ja:'お元気ですか',        en:'How are you?'},
-    {ja:'元気ですか',          en:'How are you?'},
-    {ja:'元気です',            en:"I'm fine, thank you"},
-    {ja:'はい',                en:'Yes'},
-    {ja:'いいえ',              en:'No'},
-    {ja:'そうです',            en:"That's right"},
-    {ja:'違います',            en:"That's not right"},
-    {ja:'わかりました',        en:'I understand'},
-    {ja:'わかりません',        en:"I don't understand"},
-    {ja:'知りません',          en:"I don't know"},
-    {ja:'もう一度言ってください', en:'Could you say that again, please?'},
-    {ja:'ゆっくり話してください', en:'Please speak slowly'},
-    {ja:'英語で何と言いますか', en:'How do you say it in English?'},
-    {ja:'よろしくお願いします', en:'Nice to meet you'},
-    {ja:'初めまして',          en:'Nice to meet you'},
-    {ja:'名前は何ですか',      en:'What is your name?'},
-    {ja:'私の名前は',          en:'My name is'},
-    {ja:'どこから来ましたか',  en:'Where are you from?'},
-    {ja:'日本から来ました',    en:'I am from Japan'},
-    {ja:'お久しぶりです',      en:'Long time no see'},
-    {ja:'また会いましょう',    en:'See you again'},
-    {ja:'さようなら',          en:'Goodbye'},
-    {ja:'またね',              en:'See you'},
-    {ja:'バイバイ',            en:'Bye bye'},
-    {ja:'気をつけて',          en:'Take care'},
-    {ja:'いってきます',        en:"I'm off"},
-    {ja:'ただいま',            en:"I'm home"},
-    {ja:'いただきます',        en:"Let's eat"},
-    {ja:'ごちそうさまでした',  en:'That was delicious'},
-    {ja:'おめでとうございます', en:'Congratulations'},
-    {ja:'おめでとう',          en:'Congratulations'},
-    {ja:'頑張ってください',    en:'Good luck'},
-    {ja:'頑張って',            en:'Good luck'},
-    {ja:'お大事に',            en:'Take care of yourself'},
-    {ja:'どうぞ',              en:'Please go ahead'},
-    {ja:'大丈夫ですか',        en:'Are you okay?'},
-    {ja:'大丈夫です',          en:"I'm okay"},
-    {ja:'嬉しいです',          en:"I'm happy"},
-    {ja:'悲しいです',          en:"I'm sad"},
-    {ja:'疲れました',          en:"I'm tired"},
-    {ja:'眠いです',            en:"I'm sleepy"},
-    {ja:'お腹が空きました',    en:"I'm hungry"},
-    {ja:'のどが渇きました',    en:"I'm thirsty"},
-    {ja:'暑いです',            en:"It's hot"},
-    {ja:'寒いです',            en:"It's cold"},
-    {ja:'かわいい',            en:'Cute'},
-    {ja:'すごい',              en:'Amazing'},
-    {ja:'本当に',              en:'Really'},
-    {ja:'もちろん',            en:'Of course'},
-    {ja:'たぶん',              en:'Maybe'},
-    {ja:'少し',                en:'A little'},
-    {ja:'たくさん',            en:'A lot'},
-    {ja:'いつですか',          en:'When is it?'},
-    {ja:'どこですか',          en:'Where is it?'},
-    {ja:'誰ですか',            en:'Who is it?'},
-    {ja:'何ですか',            en:'What is it?'},
-    {ja:'なぜですか',          en:'Why?'},
-    {ja:'どうやって',          en:'How?'},
-  ],
-  travel: [
-    {ja:'駅はどこですか',               en:'Where is the station?'},
-    {ja:'トイレはどこですか',           en:'Where is the restroom?'},
-    {ja:'お手洗いはどこですか',         en:'Where is the restroom?'},
-    {ja:'ホテルに行きたいです',         en:'I want to go to the hotel'},
-    {ja:'空港まで行きたいです',         en:'I want to go to the airport'},
-    {ja:'タクシーを呼んでください',     en:'Please call a taxi'},
-    {ja:'バス停はどこですか',           en:'Where is the bus stop?'},
-    {ja:'地下鉄はどこですか',           en:'Where is the subway?'},
-    {ja:'いくらですか',                 en:'How much is it?'},
-    {ja:'高すぎます',                   en:"That's too expensive"},
-    {ja:'安くしてください',             en:'Please make it cheaper'},
-    {ja:'これをください',               en:'I would like this please'},
-    {ja:'あれをください',               en:'I would like that please'},
-    {ja:'メニューをください',           en:'Could I have the menu please?'},
-    {ja:'おすすめは何ですか',           en:'What do you recommend?'},
-    {ja:'アレルギーがあります',         en:'I have an allergy'},
-    {ja:'ベジタリアンです',             en:"I'm vegetarian"},
-    {ja:'チェックインしたいです',       en:'I would like to check in'},
-    {ja:'チェックアウトしたいです',     en:'I would like to check out'},
-    {ja:'チェックアウトは何時ですか',   en:'What time is checkout?'},
-    {ja:'パスポートをなくしました',     en:'I lost my passport'},
-    {ja:'財布をなくしました',           en:'I lost my wallet'},
-    {ja:'助けてください',               en:'Please help me'},
-    {ja:'救急車を呼んでください',       en:'Please call an ambulance'},
-    {ja:'病院に連れて行ってください',   en:'Please take me to a hospital'},
-    {ja:'予約しています',               en:'I have a reservation'},
-    {ja:'予約をしたいです',             en:'I would like to make a reservation'},
-    {ja:'WiFiはありますか',             en:'Is there WiFi available?'},
-    {ja:'地図を見せてください',         en:'Could you show me on the map?'},
-    {ja:'写真を撮ってもいいですか',     en:'May I take a photo here?'},
-    {ja:'両替したいです',               en:'I would like to exchange money'},
-    {ja:'クレジットカードは使えますか', en:'Do you accept credit cards?'},
-    {ja:'領収書をください',             en:'Could I have a receipt please?'},
-    {ja:'荷物を預けられますか',         en:'Can I leave my luggage here?'},
-    {ja:'観光名所はどこですか',         en:'Where are the tourist attractions?'},
-    {ja:'おすすめのレストランはありますか', en:'Can you recommend a restaurant?'},
-    {ja:'ここから近いですか',           en:'Is it close from here?'},
-    {ja:'歩いて行けますか',             en:'Can I walk there?'},
-  ],
-  work: [
-    {ja:'よろしくお願いします',           en:'Best regards'},
-    {ja:'お世話になっております',         en:'Thank you for your continued support'},
-    {ja:'ご確認ください',                 en:'Please review this'},
-    {ja:'ご連絡ください',                 en:'Please contact me'},
-    {ja:'ご連絡お待ちしております',       en:"I look forward to hearing from you"},
-    {ja:'会議は何時ですか',               en:'What time is the meeting?'},
-    {ja:'会議に参加します',               en:'I will join the meeting'},
-    {ja:'報告書を送ります',               en:'I will send you the report'},
-    {ja:'締め切りはいつですか',           en:'When is the deadline?'},
-    {ja:'締め切りに間に合わないかもしれません', en:'I may not make the deadline'},
-    {ja:'進捗を教えてください',           en:'Please update me on the progress'},
-    {ja:'プロジェクトの進捗はどうですか', en:"What is the project's progress?"},
-    {ja:'ご提案があります',               en:'I have a proposal'},
-    {ja:'承りました',                     en:'Understood. I will take care of it'},
-    {ja:'かしこまりました',               en:'Certainly'},
-    {ja:'ご不明な点はありますか',         en:'Do you have any questions?'},
-    {ja:'ご協力ありがとうございます',     en:'Thank you for your cooperation'},
-    {ja:'少々お待ちください',             en:'Please wait a moment'},
-    {ja:'折り返しご連絡します',           en:'I will get back to you shortly'},
-    {ja:'メールでお送りします',           en:'I will send it to you by email'},
-    {ja:'ご検討ください',                 en:'Please consider it'},
-    {ja:'ご検討よろしくお願いします',     en:'Thank you for your consideration'},
-    {ja:'ミーティングをお願いしたい',     en:'I would like to schedule a meeting'},
-    {ja:'来週お時間はありますか',         en:'Are you available next week?'},
-    {ja:'明日の午後はいかがですか',       en:'How about tomorrow afternoon?'},
-    {ja:'プレゼンの準備ができました',     en:'The presentation is ready'},
-    {ja:'資料を共有します',               en:'I will share the materials'},
-    {ja:'ご意見をお聞かせください',       en:'I would appreciate your feedback'},
-    {ja:'ご質問があれば遠慮なくどうぞ',   en:'Please feel free to ask any questions'},
-    {ja:'お疲れ様でした',                 en:'Good work today'},
-  ],
-  hospitality: [
-    {ja:'いらっしゃいませ',                           en:'Welcome'},
-    {ja:'ご来店ありがとうございます',                 en:'Thank you for visiting us'},
-    {ja:'何名様ですか',                               en:'How many people in your party?'},
-    {ja:'ご予約はありますか',                         en:'Do you have a reservation?'},
-    {ja:'こちらへどうぞ',                             en:'This way, please'},
-    {ja:'少々お待ちください',                         en:'One moment please'},
-    {ja:'ご注文はお決まりですか',                     en:'Are you ready to order?'},
-    {ja:'かしこまりました',                           en:'Certainly'},
-    {ja:'ご不便をおかけして申し訳ありません',         en:'We sincerely apologize for the inconvenience'},
-    {ja:'またのご来店をお待ちしております',           en:'We look forward to seeing you again'},
-    {ja:'お会計はこちらでよろしいですか',             en:'Is this correct for your bill?'},
-    {ja:'サービス料は含まれています',                 en:'Service charge is included'},
-    {ja:'テイクアウトですか',                         en:'Is this for takeout?'},
-    {ja:'こちらでお召し上がりですか',                 en:'Will you be dining in?'},
-    {ja:'セットメニューはいかがですか',               en:'Would you like a set menu?'},
-    {ja:'アレルギーはありますか',                     en:'Do you have any food allergies?'},
-    {ja:'お荷物をお預かりします',                     en:'I will take care of your luggage'},
-    {ja:'ご不明な点がありましたらお申し付けください', en:'Please let us know if you need anything'},
-    {ja:'本日の特別メニューです',                     en:"Here is today's special menu"},
-    {ja:'ただいまご準備中です',                       en:'It is currently being prepared'},
-    {ja:'お待たせしました',                           en:'Thank you for waiting'},
-    {ja:'こちらがご注文の品です',                     en:'Here is your order'},
-    {ja:'どうぞごゆっくり',                           en:'Please take your time'},
-    {ja:'ありがとうございました',                     en:'Thank you very much'},
-  ],
-  sns: [
-    {ja:'フォローありがとう',         en:'Thanks for the follow!'},
-    {ja:'フォローしてくれてありがとう', en:'Thank you for following me!'},
-    {ja:'いいね！',                   en:'Love it!'},
-    {ja:'すごい！',                   en:'Amazing!'},
-    {ja:'素敵！',                     en:'So lovely!'},
-    {ja:'かわいい',                   en:'So cute!'},
-    {ja:'かっこいい',                 en:'Cool!'},
-    {ja:'面白い！',                   en:'Interesting!'},
-    {ja:'おめでとう！',               en:'Congratulations!'},
-    {ja:'応援しています',             en:"I'm rooting for you!"},
-    {ja:'DMください',                 en:'Please DM me!'},
-    {ja:'コラボしませんか',           en:'Would you like to collaborate?'},
-    {ja:'シェアしてもいいですか',     en:'May I share this?'},
-    {ja:'リポストします',             en:'Reposting this!'},
-    {ja:'投稿見ました',               en:'I saw your post!'},
-    {ja:'最新の投稿をチェックして',   en:'Check out my latest post!'},
-    {ja:'プロフィールをチェックして', en:'Check out my profile!'},
-    {ja:'コメントありがとう',         en:'Thanks for the comment!'},
-    {ja:'フォローしました',           en:'Just followed you!'},
-    {ja:'また投稿します',             en:"I'll post again soon!"},
-    {ja:'毎日更新しています',         en:'Posting every day!'},
-    {ja:'チェックしてね',             en:'Check it out!'},
-    {ja:'新しい動画を投稿しました',   en:'I posted a new video!'},
-    {ja:'いつも見てくれてありがとう', en:'Thank you for always watching!'},
-    {ja:'保存した',                   en:'Saved!'},
-    {ja:'シェアした',                 en:'Shared!'},
-    {ja:'これは最高',                 en:'This is the best!'},
-    {ja:'好きです',                   en:'I love this!'},
-  ],
-};
-
-// EN→JA reverse map built at init
-const DICT_EN = {};
-for (const cat in DICT) {
-  DICT_EN[cat] = DICT[cat].map(p => ({ ja: p.en, en: p.ja }));
+async function translate(text, source, target) {
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${target}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('network error');
+  const data = await res.json();
+  const translated = data && data.responseData && data.responseData.translatedText;
+  if (!translated || /MYMEMORY WARNING/i.test(translated) || (data.responseStatus && data.responseStatus !== 200)) {
+    throw new Error('translation failed');
+  }
+  return translated;
 }
 
 // ════════════════════════════════════════
 //  STATE
 // ════════════════════════════════════════
 let lang     = 'ja';
-let category = 'daily';
 let isRec    = false;
 let recog    = null;
 let history  = JSON.parse(localStorage.getItem('jp-en-hist') || '[]');
@@ -916,15 +638,6 @@ function setLang(l) {
   document.getElementById('inputText').placeholder =
     l === 'ja' ? 'ここに日本語で入力してください...' : 'Type in English here...';
   if (isRec) stopRec();
-}
-
-// ════════════════════════════════════════
-//  CATEGORY
-// ════════════════════════════════════════
-function setCat(btn) {
-  category = btn.dataset.cat;
-  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
 }
 
 // ════════════════════════════════════════
@@ -1024,94 +737,52 @@ function stopRec() {
 }
 
 // ════════════════════════════════════════
-//  NORMALIZE & SCORE
-// ════════════════════════════════════════
-function norm(str) {
-  return str
-    .toLowerCase()
-    .replace(/[　-〿＀-￯]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)) // full→half
-    .replace(/[！？。、・\s,.!?'"　]/g, '')
-    .trim();
-}
-
-function score(input, candidate) {
-  const ni = norm(input);
-  const nc = norm(candidate);
-  if (!ni || !nc) return 0;
-  if (nc === ni) return 100;
-  if (nc.startsWith(ni) || ni.startsWith(nc)) return 90;
-  if (nc.includes(ni) || ni.includes(nc)) return 78;
-
-  // bigram overlap
-  const bigrams = s => {
-    const r = new Set();
-    for (let i = 0; i < s.length - 1; i++) r.add(s.slice(i, i + 2));
-    return r;
-  };
-  const bi   = bigrams(ni);
-  const bc   = bigrams(nc);
-  const inter = [...bi].filter(g => bc.has(g)).length;
-  const union = new Set([...bi, ...bc]).size;
-  if (union === 0) return 0;
-  const jac = inter / union;
-
-  // char overlap fallback
-  let charHit = 0;
-  ni.split('').forEach(ch => { if (nc.includes(ch)) charHit++; });
-  const charSim = charHit / Math.max(ni.length, nc.length);
-
-  return Math.round(Math.max(jac, charSim) * 65);
-}
-
-// ════════════════════════════════════════
 //  CONVERT
 // ════════════════════════════════════════
-function doConvert() {
+let isTranslating = false;
+
+async function doConvert() {
   const input = document.getElementById('inputText').value.trim();
   if (!input) { showToast('テキストを入力してください'); return; }
+  if (isTranslating) return;
 
-  const dict = lang === 'ja' ? DICT[category] : DICT_EN[category];
-  const key  = lang === 'ja' ? 'ja' : 'en';
-
-  const ranked = dict
-    .map(p => ({ p, s: score(input, p[key]) }))
-    .filter(x => x.s >= 12)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, 5);
+  const source = lang === 'ja' ? 'ja' : 'en';
+  const target = lang === 'ja' ? 'en' : 'ja';
 
   const area = document.getElementById('resultArea');
+  const convertBtn = document.querySelector('.convert-btn');
   showOutputTab('result');
+  area.innerHTML = `<div class="empty-state"><span class="dots">翻訳中</span></div>`;
+  isTranslating = true;
+  convertBtn.disabled = true;
 
-  if (!ranked.length) {
-    area.innerHTML = `<div class="empty-state">
-      ${ICONS.search}
-      一致するフレーズが見つかりませんでした
-      <small>別のカテゴリや表現を試してみてください</small>
-    </div>`;
-    return;
+  try {
+    const translated = await translate(input, source, target);
+    renderResult(input, translated, target);
+    addHistory(input);
+  } catch (e) {
+    area.innerHTML = `<div class="empty-state">${ICONS.triangleAlert}翻訳に失敗しました<small>しばらく待ってから再度お試しください</small></div>`;
+    showToast('翻訳に失敗しました');
+  } finally {
+    isTranslating = false;
+    convertBtn.disabled = false;
   }
+}
 
-  addHistory(input);
-
-  area.innerHTML = ranked.map(({ p, s }) => {
-    const main = lang === 'ja' ? p.en : p.ja;   // 変換後
-    const sub  = lang === 'ja' ? p.ja : p.en;   // 元フレーズ
-    const spLang = lang === 'ja' ? 'en' : 'ja';
-    const safe = t => t.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    return `
+function renderResult(original, translated, targetLang) {
+  const area = document.getElementById('resultArea');
+  const safe = t => t.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  area.innerHTML = `
     <div class="phrase-item">
-      <span class="phrase-score">${s}%</span>
-      <div class="phrase-sub">${esc(sub)}</div>
-      <div class="phrase-main">${esc(main)}</div>
+      <div class="phrase-sub">${esc(original)}</div>
+      <div class="phrase-main">${esc(translated)}</div>
       <div class="phrase-actions">
         <button class="act-btn speak"
-          onclick="speakText('${safe(main)}','${spLang}', this)">${ICONS.volume2}<span class="act-label">読み上げ</span></button>
+          onclick="speakText('${safe(translated)}','${targetLang}', this)">${ICONS.volume2}<span class="act-label">読み上げ</span></button>
         <button class="act-btn"
-          onclick="copyText('${safe(main)}', this)">${ICONS.copy}<span class="act-label">コピー</span></button>
+          onclick="copyText('${safe(translated)}', this)">${ICONS.copy}<span class="act-label">コピー</span></button>
       </div>
     </div>`;
-  }).join('');
-
   document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -1168,7 +839,7 @@ function copyText(text, btn) {
 // ════════════════════════════════════════
 function addHistory(text) {
   history = history.filter(h => h.text !== text);
-  history.unshift({ text, ts: Date.now(), lang, cat: category });
+  history.unshift({ text, ts: Date.now(), lang });
   if (history.length > 20) history.length = 20;
   localStorage.setItem('jp-en-hist', JSON.stringify(history));
   renderHistory();
@@ -1189,9 +860,6 @@ function deleteHistoryItem(i) {
 function reuseHistory(i) {
   const h = history[i];
   setLang(h.lang);
-  // activate category button
-  const btn = document.querySelector(`.cat-btn[data-cat="${h.cat}"]`);
-  if (btn) setCat(btn);
   document.getElementById('inputText').value = h.text;
   onInputChange();
   doConvert();
@@ -1204,12 +872,11 @@ function renderHistory() {
     return;
   }
   el.innerHTML = history.map((h, i) => {
-    const catLabels = {daily:'日常会話', travel:'旅行', work:'仕事', hospitality:'接客', sns:'SNS/DM'};
     const langLabel = h.lang === 'ja' ? '日本語' : 'English';
     return `<div class="hist-item" onclick="reuseHistory(${i})">
       <div class="hist-left">
         <div class="hist-text">${esc(h.text)}</div>
-        <div class="hist-meta">${langLabel} ・ ${catLabels[h.cat] || ''}</div>
+        <div class="hist-meta">${langLabel}</div>
       </div>
       <div class="hist-time">${timeAgo(h.ts)}</div>
       <button class="hist-del" onclick="event.stopPropagation(); deleteHistoryItem(${i})" aria-label="この履歴を削除">${ICONS.x}</button>
