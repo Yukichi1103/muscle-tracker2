@@ -3,483 +3,497 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#5b5ef4">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="フレーズ変換">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>日英フレーズ変換ツール</title>
 <style>
 /* ── VARIABLES ── */
 :root {
-  --bg: #f0f2ff;
-  --bg2: #e8eaf8;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-2: #f2f2f3;
   --card: #ffffff;
-  --text: #1a1a2e;
-  --text2: #64748b;
-  --accent: #5b5ef4;
-  --accent2: #7c3aed;
-  --accent-l: #ede9fe;
-  --accent-t: rgba(91,94,244,.12);
-  --border: #e2e8f0;
-  --success: #059669;
-  --danger: #ef4444;
-  --shadow: 0 2px 16px rgba(91,94,244,.10);
-  --shadow-m: 0 8px 32px rgba(91,94,244,.18);
-  --radius: 18px;
+  --text: #111317;
+  --text2: #6b6f76;
+  --text3: #9a9da3;
+  --accent: #11182c;
+  --accent-hover: #1f273d;
+  --accent-contrast: #ffffff;
+  --border: #e6e6e8;
+  --border-strong: #d6d7da;
+  --success: #15803d;
+  --danger: #dc2626;
+  --shadow: 0 1px 2px rgba(17,19,23,.04), 0 1px 1px rgba(17,19,23,.03);
+  --shadow-m: 0 10px 28px rgba(17,19,23,.10);
+  --radius: 12px;
   --radius-s: 10px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e0e1a;
-    --bg2: #14142a;
-    --card: #1a1a2e;
-    --text: #e8eaf6;
-    --text2: #7986cb;
-    --accent: #7c7ff9;
-    --accent2: #a78bfa;
-    --accent-l: #1e1b4b;
-    --accent-t: rgba(124,127,249,.14);
-    --border: #2a2a4e;
-    --success: #34d399;
-    --danger: #f87171;
-    --shadow: 0 2px 16px rgba(0,0,0,.35);
-    --shadow-m: 0 8px 32px rgba(0,0,0,.5);
-  }
 }
 
 /* ── RESET ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+html { -webkit-text-size-adjust: 100%; }
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Meiryo', 'Segoe UI', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Meiryo', 'Segoe UI', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  padding: 0 0 calc(80px + env(safe-area-inset-bottom));
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
 }
 
-button { touch-action: manipulation; }
+button { touch-action: manipulation; font-family: inherit; }
 
-/* ── HEADER ── */
-.app-header {
-  background: linear-gradient(135deg, #5b5ef4 0%, #7c3aed 100%);
-  padding: calc(28px + env(safe-area-inset-top)) 20px 24px;
-  text-align: center;
+.icon { width: 1em; height: 1em; display: inline-block; flex-shrink: 0; vertical-align: middle; }
+
+/* ── TOPBAR ── */
+.topbar {
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 4px 24px rgba(91,94,244,.35);
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  padding-top: max(14px, env(safe-area-inset-top));
 }
 
-.app-header h1 {
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: .03em;
-}
-
-.app-header p {
-  font-size: .78rem;
-  color: rgba(255,255,255,.75);
-  margin-top: 4px;
-  letter-spacing: .04em;
-}
-
-/* ── CONTAINER ── */
-.container {
-  max-width: 560px;
+.topbar-inner {
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 16px 14px;
-}
-
-/* ── CARD ── */
-.card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 18px;
-  margin-bottom: 12px;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
-}
-
-.section-title {
-  font-size: .68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--text2);
-  margin-bottom: 12px;
-}
-
-/* ── LANGUAGE TOGGLE ── */
-.lang-row {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 11px;
 }
 
-.lang-btn {
-  flex: 1;
-  padding: 12px 8px;
-  border: 2px solid var(--border);
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--text2);
-  font-size: .88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .2s;
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  flex-shrink: 0;
 }
 
-.lang-btn.active {
-  border-color: var(--accent);
-  background: var(--accent-l);
-  color: var(--accent);
+.brand-icon .icon { width: 17px; height: 17px; }
+
+.brand-title {
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.2;
 }
 
-.lang-btn:hover:not(.active) {
-  border-color: var(--accent);
-  color: var(--accent);
+.brand-sub {
+  font-size: .72rem;
+  color: var(--text2);
+  letter-spacing: .01em;
 }
+
+/* ── LAYOUT ── */
+.layout {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 22px 18px calc(48px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); padding: 28px 24px calc(56px + env(safe-area-inset-bottom)); gap: 22px; }
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+.panel-label {
+  font-size: .68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+/* ── SEGMENTED (LANGUAGE) ── */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  padding: 3px;
+  background: var(--surface);
+  gap: 2px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-size: .84rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.seg-btn:hover:not(.active) { color: var(--text); }
 
 /* ── CATEGORY ── */
 .cat-row {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
+  margin-top: 14px;
 }
 
 .cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 13px;
-  min-height: 40px;
-  border: 2px solid var(--border);
+  min-height: 36px;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: transparent;
+  background: #fff;
   color: var(--text2);
   font-size: .79rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all .2s;
+  transition: all .15s;
   white-space: nowrap;
 }
+
+.cat-btn .icon { width: 14px; height: 14px; }
 
 .cat-btn.active {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
-  box-shadow: 0 2px 10px rgba(91,94,244,.3);
 }
 
 .cat-btn:hover:not(.active) {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
-/* ── MIC ── */
-.mic-area {
+/* ── SPEECH WARNING ── */
+.warn-box {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.mic-ring {
-  position: relative;
-}
-
-.mic-btn {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  border: none;
-  background: linear-gradient(135deg, #5b5ef4, #7c3aed);
-  color: #fff;
-  font-size: 2rem;
-  cursor: pointer;
-  transition: all .2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 20px rgba(91,94,244,.4);
-  position: relative;
-  z-index: 1;
-}
-
-.mic-btn:active { transform: scale(.95); }
-.mic-btn:disabled { opacity: .45; cursor: not-allowed; }
-
-.mic-btn.recording {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  box-shadow: 0 4px 20px rgba(239,68,68,.45);
-  animation: micPulse 1s ease-in-out infinite;
-}
-
-@keyframes micPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
-}
-
-.mic-btn.recording::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 2px solid rgba(239,68,68,.4);
-  animation: ripple 1.2s linear infinite;
-}
-
-@keyframes ripple {
-  0% { transform: scale(.85); opacity: 1; }
-  100% { transform: scale(1.4); opacity: 0; }
-}
-
-.mic-status {
-  font-size: .8rem;
-  color: var(--text2);
-  text-align: center;
-  line-height: 1.4;
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-}
-
-.mic-status.on {
+  align-items: flex-start;
+  gap: 9px;
+  background: rgba(220,38,38,.06);
+  border: 1px solid rgba(220,38,38,.22);
   color: var(--danger);
-  font-weight: 700;
-}
-
-.no-speech-warn {
-  background: rgba(239,68,68,.08);
-  border: 1px solid rgba(239,68,68,.25);
-  color: var(--danger);
-  padding: 10px 14px;
+  padding: 11px 13px;
   border-radius: var(--radius-s);
   font-size: .8rem;
-  text-align: center;
   line-height: 1.5;
+  margin-top: 14px;
 }
 
-/* ── TEXTAREA ── */
-.input-wrap { position: relative; }
+.warn-box .icon { width: 16px; height: 16px; margin-top: 1px; }
+
+/* ── COMPOSER ── */
+.composer {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color .15s;
+}
+
+.composer:focus-within { border-color: var(--border-strong); }
 
 textarea {
+  display: block;
   width: 100%;
-  min-height: 96px;
-  padding: 13px 14px;
-  background: var(--bg);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-s);
+  min-height: 108px;
+  padding: 14px 14px 8px;
+  background: transparent;
+  border: none;
   color: var(--text);
-  font-size: 1rem;
+  font-size: .96rem;
   font-family: inherit;
   line-height: 1.65;
   resize: vertical;
   outline: none;
-  transition: border-color .2s;
 }
 
-textarea:focus { border-color: var(--accent); }
-textarea::placeholder { color: var(--text2); opacity: .6; }
+textarea::placeholder { color: var(--text3); }
 
-.input-footer {
+.composer-actions {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: 6px;
+  gap: 10px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
 }
 
-.char-count { font-size: .74rem; color: var(--text2); }
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+  position: relative;
+}
 
-.clear-btn {
-  font-size: .74rem;
+.icon-btn .icon { width: 17px; height: 17px; }
+
+.icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.icon-btn.recording {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  animation: micPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,.35); }
+  50% { box-shadow: 0 0 0 7px rgba(220,38,38,.12); }
+}
+
+.char-count { font-size: .72rem; color: var(--text3); white-space: nowrap; }
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .76rem;
+  font-weight: 600;
   color: var(--text2);
   background: none;
   border: none;
   cursor: pointer;
-  padding: 3px 8px;
-  border-radius: 6px;
-  transition: color .15s;
+  padding: 5px 8px;
+  border-radius: 7px;
+  transition: color .15s, background .15s;
 }
 
-.clear-btn:hover { color: var(--danger); }
+.text-btn .icon { width: 13px; height: 13px; }
 
-/* ── CONVERT BTN ── */
+.text-btn:hover { color: var(--danger); background: rgba(220,38,38,.06); }
+
 .convert-btn {
-  width: 100%;
-  padding: 15px;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   border: none;
   border-radius: var(--radius-s);
-  background: linear-gradient(135deg, #5b5ef4, #7c3aed);
+  background: var(--accent);
   color: #fff;
-  font-size: 1rem;
+  padding: 10px 18px;
+  font-size: .87rem;
   font-weight: 700;
+  letter-spacing: .01em;
   cursor: pointer;
-  letter-spacing: .04em;
-  transition: all .2s;
-  box-shadow: 0 4px 16px rgba(91,94,244,.3);
+  transition: background .15s, transform .15s, box-shadow .15s;
 }
 
-.convert-btn:hover {
-  opacity: .92;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(91,94,244,.4);
+.convert-btn .icon { width: 15px; height: 15px; }
+
+.convert-btn:hover { background: var(--accent-hover); box-shadow: var(--shadow-m); }
+.convert-btn:active { transform: scale(.98); }
+
+.mic-status {
+  font-size: .76rem;
+  color: var(--text3);
+  text-align: center;
+  margin-top: 10px;
+  min-height: 16px;
 }
 
-.convert-btn:active { transform: translateY(0); }
+.mic-status.on { color: var(--danger); font-weight: 600; }
+
+/* ── OUTPUT PANEL ── */
+.tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+  margin: -18px -18px 16px;
+  padding: 0 18px;
+}
+
+.tab {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 13px 2px 11px;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--text3);
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+
+.tab.active { color: var(--text); border-color: var(--accent); }
+.tab:hover:not(.active) { color: var(--text2); }
+
+.output-pane.hidden { display: none; }
+
+.output-pane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.pane-label {
+  font-size: .68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text3);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--text3);
+  font-size: .85rem;
+  line-height: 1.6;
+  padding: 38px 12px;
+}
+
+.empty-state .icon { width: 26px; height: 26px; opacity: .55; }
+.empty-state small { font-size: .76rem; color: var(--text3); }
 
 /* ── RESULTS ── */
-.result-empty {
-  text-align: center;
-  color: var(--text2);
-  font-size: .88rem;
-  padding: 24px 0;
-  line-height: 1.6;
-}
-
-.result-empty .icon { font-size: 2rem; display: block; margin-bottom: 8px; opacity: .5; }
-
 .phrase-item {
-  border: 2px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 14px;
   margin-bottom: 10px;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color .15s;
   position: relative;
-  overflow: hidden;
 }
 
-.phrase-item:hover {
-  border-color: var(--accent);
-  box-shadow: 0 2px 12px var(--accent-t);
-}
+.phrase-item:last-child { margin-bottom: 0; }
+.phrase-item:hover { border-color: var(--border-strong); }
 
 .phrase-score {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  font-size: .68rem;
+  top: 13px;
+  right: 13px;
+  font-size: .67rem;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--accent-l);
-  color: var(--accent);
+  background: var(--surface-2);
+  color: var(--text2);
 }
 
 .phrase-sub {
   font-size: .78rem;
   color: var(--text2);
   margin-bottom: 5px;
-  padding-right: 44px;
+  padding-right: 48px;
 }
 
 .phrase-main {
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 1.04rem;
+  font-weight: 600;
   color: var(--text);
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   line-height: 1.45;
 }
 
-.phrase-actions {
-  display: flex;
-  gap: 8px;
-}
+.phrase-actions { display: flex; gap: 8px; }
 
 .act-btn {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 8px 6px;
-  min-height: 40px;
-  border: 1.5px solid var(--border);
+  min-height: 36px;
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: transparent;
   color: var(--text2);
   font-size: .77rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all .18s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  transition: all .15s;
 }
 
-.act-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-t);
-}
+.act-btn .icon { width: 14px; height: 14px; }
 
-.act-btn.speak:hover {
-  border-color: var(--success);
-  color: var(--success);
-  background: rgba(5,150,105,.08);
-}
+.act-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
 
 .act-btn.copy-ok {
   border-color: var(--success);
   color: var(--success);
-  background: rgba(5,150,105,.08);
+  background: rgba(21,128,61,.06);
 }
 
 /* ── HISTORY ── */
-.hist-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.hist-clear {
-  font-size: .74rem;
-  color: var(--text2);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 3px 8px;
-  border-radius: 6px;
-}
-
-.hist-clear:hover { color: var(--danger); }
-
-.hist-empty {
-  text-align: center;
-  color: var(--text2);
-  font-size: .85rem;
-  padding: 16px 0;
-}
-
 .hist-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 13px;
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  margin-bottom: 7px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
   cursor: pointer;
-  transition: all .18s;
+  transition: background .15s;
   gap: 8px;
 }
 
+.hist-item:last-child { border-bottom: none; }
+.hist-item:hover { background: var(--surface); }
+
 .hist-del {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--text2);
-  font-size: .8rem;
+  color: var(--text3);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -487,35 +501,24 @@ textarea::placeholder { color: var(--text2); opacity: .6; }
   transition: all .15s;
 }
 
-.hist-del:hover {
-  background: rgba(239,68,68,.12);
-  color: var(--danger);
-}
-
-.hist-item:hover {
-  border-color: var(--accent);
-  background: var(--accent-t);
-}
+.hist-del .icon { width: 13px; height: 13px; }
+.hist-del:hover { background: rgba(220,38,38,.1); color: var(--danger); }
 
 .hist-left { min-width: 0; }
 
 .hist-text {
-  font-size: .88rem;
+  font-size: .87rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.hist-meta {
-  font-size: .7rem;
-  color: var(--text2);
-  margin-top: 2px;
-}
+.hist-meta { font-size: .7rem; color: var(--text3); margin-top: 2px; }
 
 .hist-time {
-  font-size: .72rem;
-  color: var(--text2);
+  font-size: .71rem;
+  color: var(--text3);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -532,7 +535,7 @@ textarea::placeholder { color: var(--text2); opacity: .6; }
   border-radius: 999px;
   font-size: .85rem;
   font-weight: 600;
-  letter-spacing: .02em;
+  letter-spacing: .01em;
   transition: transform .28s cubic-bezier(.34,1.56,.64,1);
   z-index: 999;
   box-shadow: var(--shadow-m);
@@ -540,9 +543,7 @@ textarea::placeholder { color: var(--text2); opacity: .6; }
   white-space: nowrap;
 }
 
-.toast.visible {
-  transform: translateX(-50%) translateY(0);
-}
+.toast.visible { transform: translateX(-50%) translateY(0); }
 
 /* ── LOADING DOTS ── */
 .dots::after {
@@ -564,91 +565,122 @@ textarea::placeholder { color: var(--text2); opacity: .6; }
 </head>
 <body>
 
-<header class="app-header">
-  <h1>🎤 日英フレーズ変換</h1>
-  <p>音声・テキストで入力してフレーズを変換</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-icon">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+    </div>
+    <div>
+      <div class="brand-title">フレーズ変換</div>
+      <div class="brand-sub">日本語 ⇄ English</div>
+    </div>
+  </div>
 </header>
 
-<div class="container">
+<main class="layout">
 
-  <!-- 言語選択 -->
-  <div class="card">
-    <div class="section-title">入力言語</div>
-    <div class="lang-row">
-      <button class="lang-btn active" id="btnJa" onclick="setLang('ja')">🇯🇵 日本語</button>
-      <button class="lang-btn" id="btnEn" onclick="setLang('en')">🇺🇸 English</button>
+  <!-- 入力パネル -->
+  <section class="panel">
+    <div class="segmented" role="group" aria-label="入力言語">
+      <button class="seg-btn active" id="btnJa" onclick="setLang('ja')">日本語</button>
+      <button class="seg-btn" id="btnEn" onclick="setLang('en')">English</button>
     </div>
-  </div>
 
-  <!-- カテゴリ -->
-  <div class="card">
-    <div class="section-title">カテゴリ</div>
     <div class="cat-row" id="catRow">
-      <button class="cat-btn active" data-cat="daily"        onclick="setCat(this)">💬 日常会話</button>
-      <button class="cat-btn"        data-cat="travel"       onclick="setCat(this)">✈️ 旅行</button>
-      <button class="cat-btn"        data-cat="work"         onclick="setCat(this)">💼 仕事</button>
-      <button class="cat-btn"        data-cat="hospitality"  onclick="setCat(this)">🤝 接客</button>
-      <button class="cat-btn"        data-cat="sns"          onclick="setCat(this)">📱 SNS/DM</button>
+      <button class="cat-btn active" data-cat="daily" onclick="setCat(this)">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        日常会話
+      </button>
+      <button class="cat-btn" data-cat="travel" onclick="setCat(this)">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        旅行
+      </button>
+      <button class="cat-btn" data-cat="work" onclick="setCat(this)">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+        仕事
+      </button>
+      <button class="cat-btn" data-cat="hospitality" onclick="setCat(this)">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        接客
+      </button>
+      <button class="cat-btn" data-cat="sns" onclick="setCat(this)">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+        SNS/DM
+      </button>
     </div>
-  </div>
 
-  <!-- 音声入力 -->
-  <div class="card">
-    <div class="section-title">音声入力</div>
     <div id="speechWarn"></div>
-    <div class="mic-area">
-      <div class="mic-ring">
-        <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
-      </div>
-      <p class="mic-status" id="micStatus">タップして音声入力を開始</p>
-    </div>
-  </div>
 
-  <!-- テキスト入力 -->
-  <div class="card">
-    <div class="section-title">テキスト入力</div>
-    <div class="input-wrap">
+    <div class="composer">
       <textarea id="inputText"
         placeholder="ここに入力してください..."
         oninput="onInputChange()"
         onkeydown="handleKey(event)"></textarea>
-    </div>
-    <div class="input-footer">
-      <span class="char-count" id="charCount">0 文字</span>
-      <button class="clear-btn" onclick="clearInput()">クリア ✕</button>
-    </div>
-  </div>
-
-  <!-- 変換ボタン -->
-  <div class="card" style="padding:12px;">
-    <button class="convert-btn" onclick="doConvert()">🔄 フレーズ変換</button>
-  </div>
-
-  <!-- 変換結果 -->
-  <div class="card" id="resultCard">
-    <div class="section-title">変換結果</div>
-    <div id="resultArea">
-      <div class="result-empty">
-        <span class="icon">💬</span>
-        テキストを入力して「フレーズ変換」を押してください
+      <div class="composer-actions">
+        <button class="icon-btn" id="micBtn" onclick="toggleMic()" aria-label="音声入力">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <span class="char-count" id="charCount">0 文字</span>
+        <button class="text-btn" onclick="clearInput()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          クリア
+        </button>
+        <button class="convert-btn" onclick="doConvert()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+          変換
+        </button>
       </div>
     </div>
-  </div>
+    <p class="mic-status" id="micStatus">タップして音声入力を開始</p>
+  </section>
 
-  <!-- 履歴 -->
-  <div class="card">
-    <div class="hist-header">
-      <div class="section-title" style="margin-bottom:0">履歴（直近20件）</div>
-      <button class="hist-clear" onclick="clearHistory()">全削除</button>
+  <!-- 出力パネル -->
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tabResultBtn" role="tab" aria-selected="true" onclick="showOutputTab('result')">結果</button>
+      <button class="tab" id="tabHistoryBtn" role="tab" aria-selected="false" onclick="showOutputTab('history')">履歴</button>
     </div>
-    <div id="histArea"><div class="hist-empty">履歴はありません</div></div>
-  </div>
 
-</div><!-- /container -->
+    <div class="output-pane" id="resultCard">
+      <div id="resultArea">
+        <div class="empty-state">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          テキストを入力して「変換」を押してください
+        </div>
+      </div>
+    </div>
+
+    <div class="output-pane hidden" id="historyPane">
+      <div class="output-pane-header">
+        <span class="pane-label">直近20件</span>
+        <button class="text-btn" onclick="clearHistory()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          全削除
+        </button>
+      </div>
+      <div id="histArea"><div class="empty-state">履歴はありません</div></div>
+    </div>
+  </section>
+
+</main>
 
 <div class="toast" id="toast"></div>
 
 <script>
+// ════════════════════════════════════════
+//  ICONS (Lucide-style inline SVG)
+// ════════════════════════════════════════
+const ICONS = {
+  mic: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>',
+  square: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="6" y="6" rx="2"/></svg>',
+  volume2: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>',
+  copy: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  x: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  search: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  messageSquare: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  triangleAlert: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+};
+
 // ════════════════════════════════════════
 //  DICTIONARY
 // ════════════════════════════════════════
@@ -896,6 +928,18 @@ function setCat(btn) {
 }
 
 // ════════════════════════════════════════
+//  OUTPUT TABS
+// ════════════════════════════════════════
+function showOutputTab(name) {
+  document.getElementById('resultCard').classList.toggle('hidden', name !== 'result');
+  document.getElementById('historyPane').classList.toggle('hidden', name !== 'history');
+  document.getElementById('tabResultBtn').classList.toggle('active', name === 'result');
+  document.getElementById('tabHistoryBtn').classList.toggle('active', name === 'history');
+  document.getElementById('tabResultBtn').setAttribute('aria-selected', name === 'result');
+  document.getElementById('tabHistoryBtn').setAttribute('aria-selected', name === 'history');
+}
+
+// ════════════════════════════════════════
 //  INPUT
 // ════════════════════════════════════════
 function onInputChange() {
@@ -919,7 +963,7 @@ function handleKey(e) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     document.getElementById('speechWarn').innerHTML =
-      '<div class="no-speech-warn" style="margin-bottom:12px">⚠️ このブラウザは音声入力に対応していません。<br>Chrome または Safari（iOS）をご利用ください。</div>';
+      `<div class="warn-box">${ICONS.triangleAlert}<span>このブラウザは音声入力に対応していません。<br>Chrome または Safari（iOS）をご利用ください。</span></div>`;
     document.getElementById('micBtn').disabled = true;
     return;
   }
@@ -961,7 +1005,7 @@ function startRec() {
     isRec = true;
     const btn = document.getElementById('micBtn');
     btn.classList.add('recording');
-    btn.textContent = '⏹';
+    btn.innerHTML = ICONS.square;
     const st = document.getElementById('micStatus');
     st.innerHTML = '<span class="dots">録音中</span>';
     st.classList.add('on');
@@ -973,7 +1017,7 @@ function stopRec() {
   isRec = false;
   const btn = document.getElementById('micBtn');
   btn.classList.remove('recording');
-  btn.textContent = '🎤';
+  btn.innerHTML = ICONS.mic;
   const st = document.getElementById('micStatus');
   st.textContent = 'タップして音声入力を開始';
   st.classList.remove('on');
@@ -1036,11 +1080,12 @@ function doConvert() {
     .slice(0, 5);
 
   const area = document.getElementById('resultArea');
+  showOutputTab('result');
 
   if (!ranked.length) {
-    area.innerHTML = `<div class="result-empty">
-      <span class="icon">🔍</span>
-      一致するフレーズが見つかりませんでした<br>
+    area.innerHTML = `<div class="empty-state">
+      ${ICONS.search}
+      一致するフレーズが見つかりませんでした
       <small>別のカテゴリや表現を試してみてください</small>
     </div>`;
     return;
@@ -1060,9 +1105,9 @@ function doConvert() {
       <div class="phrase-main">${esc(main)}</div>
       <div class="phrase-actions">
         <button class="act-btn speak"
-          onclick="speakText('${safe(main)}','${spLang}', this)">🔊 読み上げ</button>
+          onclick="speakText('${safe(main)}','${spLang}', this)">${ICONS.volume2}<span class="act-label">読み上げ</span></button>
         <button class="act-btn"
-          onclick="copyText('${safe(main)}', this)">📋 コピー</button>
+          onclick="copyText('${safe(main)}', this)">${ICONS.copy}<span class="act-label">コピー</span></button>
       </div>
     </div>`;
   }).join('');
@@ -1080,9 +1125,10 @@ function speakText(text, l, btn) {
   u.lang = l === 'ja' ? 'ja-JP' : 'en-US';
   u.rate = 0.88;
   u.pitch = 1.0;
-  if (btn) {
-    btn.textContent = '🔊 再生中...';
-    u.onend = () => { btn.textContent = '🔊 読み上げ'; };
+  const label = btn ? btn.querySelector('.act-label') : null;
+  if (label) {
+    label.textContent = '再生中...';
+    u.onend = () => { label.textContent = '読み上げ'; };
   }
   speechSynthesis.speak(u);
 }
@@ -1103,8 +1149,12 @@ function copyText(text, btn) {
     showToast('コピーしました！');
     if (btn) {
       btn.classList.add('copy-ok');
-      btn.textContent = '✓ コピー済み';
-      setTimeout(() => { btn.classList.remove('copy-ok'); btn.textContent = '📋 コピー'; }, 2000);
+      const label = btn.querySelector('.act-label');
+      if (label) label.textContent = 'コピー済み';
+      setTimeout(() => {
+        btn.classList.remove('copy-ok');
+        if (label) label.textContent = 'コピー';
+      }, 2000);
     }
   };
 
@@ -1150,19 +1200,19 @@ function reuseHistory(i) {
 function renderHistory() {
   const el = document.getElementById('histArea');
   if (!history.length) {
-    el.innerHTML = '<div class="hist-empty">履歴はありません</div>';
+    el.innerHTML = '<div class="empty-state">履歴はありません</div>';
     return;
   }
   el.innerHTML = history.map((h, i) => {
     const catLabels = {daily:'日常会話', travel:'旅行', work:'仕事', hospitality:'接客', sns:'SNS/DM'};
-    const langLabel = h.lang === 'ja' ? '🇯🇵' : '🇺🇸';
+    const langLabel = h.lang === 'ja' ? '日本語' : 'English';
     return `<div class="hist-item" onclick="reuseHistory(${i})">
       <div class="hist-left">
         <div class="hist-text">${esc(h.text)}</div>
-        <div class="hist-meta">${langLabel} ${catLabels[h.cat] || ''}</div>
+        <div class="hist-meta">${langLabel} ・ ${catLabels[h.cat] || ''}</div>
       </div>
       <div class="hist-time">${timeAgo(h.ts)}</div>
-      <button class="hist-del" onclick="event.stopPropagation(); deleteHistoryItem(${i})" aria-label="この履歴を削除">✕</button>
+      <button class="hist-del" onclick="event.stopPropagation(); deleteHistoryItem(${i})" aria-label="この履歴を削除">${ICONS.x}</button>
     </div>`;
   }).join('');
 }
