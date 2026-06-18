@@ -2,985 +2,1212 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BODY FORGE — 自重トレーニング管理</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#5b5ef4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="フレーズ変換">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>日英フレーズ変換ツール</title>
 <style>
+/* ── VARIABLES ── */
 :root {
-  --bg: #06060f;
-  --panel: rgba(8, 12, 32, 0.85);
-  --border: rgba(0, 210, 255, 0.25);
-  --cyan: #00d2ff;
-  --purple: #a855f7;
-  --green: #00ff99;
-  --red: #ff3366;
-  --yellow: #ffcc00;
-  --text: #ddeeff;
-  --dim: rgba(200, 220, 255, 0.45);
+  --bg: #f0f2ff;
+  --bg2: #e8eaf8;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --text2: #64748b;
+  --accent: #5b5ef4;
+  --accent2: #7c3aed;
+  --accent-l: #ede9fe;
+  --accent-t: rgba(91,94,244,.12);
+  --border: #e2e8f0;
+  --success: #059669;
+  --danger: #ef4444;
+  --shadow: 0 2px 16px rgba(91,94,244,.10);
+  --shadow-m: 0 8px 32px rgba(91,94,244,.18);
+  --radius: 18px;
+  --radius-s: 10px;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0e1a;
+    --bg2: #14142a;
+    --card: #1a1a2e;
+    --text: #e8eaf6;
+    --text2: #7986cb;
+    --accent: #7c7ff9;
+    --accent2: #a78bfa;
+    --accent-l: #1e1b4b;
+    --accent-t: rgba(124,127,249,.14);
+    --border: #2a2a4e;
+    --success: #34d399;
+    --danger: #f87171;
+    --shadow: 0 2px 16px rgba(0,0,0,.35);
+    --shadow-m: 0 8px 32px rgba(0,0,0,.5);
+  }
+}
+
+/* ── RESET ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Meiryo', 'Segoe UI', sans-serif;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Segoe UI', system-ui, sans-serif;
   min-height: 100vh;
-  overflow-x: hidden;
+  padding: 0 0 calc(80px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
-/* grid bg */
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  background-image:
-    linear-gradient(rgba(0,210,255,.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,210,255,.04) 1px, transparent 1px);
-  background-size: 44px 44px;
-  pointer-events: none; z-index: 0;
-}
-
-/* scanline */
-body::after {
-  content: '';
-  position: fixed; inset: 0;
-  background: repeating-linear-gradient(
-    0deg, transparent, transparent 3px,
-    rgba(0,0,0,.06) 3px, rgba(0,0,0,.06) 4px
-  );
-  pointer-events: none; z-index: 9999;
-}
-
-.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px; position: relative; z-index: 1; }
+button { touch-action: manipulation; }
 
 /* ── HEADER ── */
-header { text-align: center; padding: 28px 0 18px; margin-bottom: 24px; }
-
-.logo {
-  font-size: clamp(2rem, 5vw, 3rem);
-  font-weight: 900;
-  letter-spacing: .35em;
-  background: linear-gradient(120deg, var(--cyan) 30%, var(--purple));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-  filter: drop-shadow(0 0 18px rgba(0,210,255,.55));
-  animation: glitch 6s infinite;
+.app-header {
+  background: linear-gradient(135deg, #5b5ef4 0%, #7c3aed 100%);
+  padding: calc(28px + env(safe-area-inset-top)) 20px 24px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 24px rgba(91,94,244,.35);
 }
 
-@keyframes glitch {
-  0%,94%,100% { filter: drop-shadow(0 0 18px rgba(0,210,255,.55)); }
-  95% { filter: drop-shadow(-2px 0 0 #ff3366) drop-shadow(2px 0 0 #00d2ff); }
-  97% { filter: drop-shadow(2px 0 0 #ff3366) drop-shadow(-2px 0 0 #00d2ff); }
+.app-header h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: .03em;
 }
 
-.subtitle { color: var(--dim); letter-spacing: .2em; font-size: .75rem; margin-top: 6px; }
+.app-header p {
+  font-size: .78rem;
+  color: rgba(255,255,255,.75);
+  margin-top: 4px;
+  letter-spacing: .04em;
+}
 
-.level-badge {
-  display: inline-flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center;
-  background: var(--panel);
+/* ── CONTAINER ── */
+.container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 14px;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
   border: 1px solid var(--border);
-  border-radius: 50px; padding: 12px 28px; margin-top: 20px;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 0 30px rgba(0,210,255,.07);
 }
 
-.badge-block { text-align: center; }
-.badge-label { font-size: .65rem; color: var(--dim); letter-spacing: .15em; margin-bottom: 3px; }
-.badge-val {
-  font-size: 1.6rem; font-weight: 900; color: var(--cyan);
-  text-shadow: 0 0 14px rgba(0,210,255,.7);
+.section-title {
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--text2);
+  margin-bottom: 12px;
 }
 
-.xp-wrap { width: 160px; }
-.xp-track { height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
-.xp-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--cyan), var(--purple));
-  border-radius: 3px;
-  transition: width .7s cubic-bezier(.4,0,.2,1);
-  box-shadow: 0 0 8px var(--cyan);
-}
-.xp-txt { font-size: .62rem; color: var(--dim); margin-top: 4px; text-align: right; }
-
-/* ── NAV ── */
-nav {
-  display: flex; gap: 6px; margin-bottom: 22px;
-  background: var(--panel); padding: 7px;
-  border-radius: 14px; border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
+/* ── LANGUAGE TOGGLE ── */
+.lang-row {
+  display: flex;
+  gap: 8px;
 }
 
-.nb {
-  flex: 1; padding: 11px 6px;
-  background: transparent; border: 1px solid transparent; border-radius: 9px;
-  color: var(--dim); cursor: pointer;
-  font-size: .82rem; letter-spacing: .08em;
-  transition: all .25s; position: relative; overflow: hidden;
-}
-.nb::before {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(135deg, rgba(0,210,255,.1), rgba(168,85,247,.1));
-  opacity: 0; transition: opacity .25s;
-}
-.nb:hover::before { opacity: 1; }
-.nb.active {
-  color: var(--cyan); border-color: var(--border);
-  background: rgba(0,210,255,.06);
-  box-shadow: 0 0 16px rgba(0,210,255,.18);
+.lang-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text2);
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
-/* ── PANEL ── */
-.panel {
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: 16px; padding: 22px;
-  backdrop-filter: blur(12px); margin-bottom: 18px;
-  transition: border-color .3s;
-}
-.panel:hover { border-color: rgba(0,210,255,.4); }
-
-.panel-title {
-  font-size: .7rem; letter-spacing: .22em; color: var(--cyan);
-  text-transform: uppercase; margin-bottom: 18px;
-  padding-bottom: 11px; border-bottom: 1px solid var(--border);
+.lang-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-l);
+  color: var(--accent);
 }
 
-/* ── TABS ── */
-.tab { display: none; }
-.tab.active { display: block; animation: fadeIn .3s ease; }
-@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-
-/* ── FORM ── */
-.form-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
-  gap: 12px; align-items: end;
+.lang-btn:hover:not(.active) {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
-label { display: block; font-size: .72rem; color: var(--dim); letter-spacing: .1em; margin-bottom: 5px; }
-
-select, input[type="number"], input[type="text"], input[type="date"] {
-  width: 100%; background: rgba(0,0,0,.45); border: 1px solid var(--border);
-  border-radius: 9px; color: var(--text); padding: 10px 13px;
-  font-size: .88rem; outline: none; transition: all .25s;
+/* ── CATEGORY ── */
+.cat-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
-select:focus, input:focus {
-  border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,210,255,.22);
+
+.cat-btn {
+  padding: 8px 13px;
+  min-height: 40px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text2);
+  font-size: .79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
 }
-select option { background: #0a0f24; }
 
-/* ── BUTTONS ── */
-.btn {
-  padding: 11px 22px; border: none; border-radius: 9px;
-  cursor: pointer; font-size: .88rem; font-weight: 700;
-  letter-spacing: .05em; transition: all .25s; position: relative; overflow: hidden;
+.cat-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(91,94,244,.3);
 }
-.btn::after {
-  content: ''; position: absolute; top:50%; left:50%;
-  width:0; height:0; background: rgba(255,255,255,.2); border-radius: 50%;
-  transform: translate(-50%,-50%); opacity:0;
-  transition: width .5s, height .5s, opacity .5s;
+
+.cat-btn:hover:not(.active) {
+  border-color: var(--accent);
+  color: var(--accent);
 }
-.btn:active::after { width:220px; height:220px; opacity:0; }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--cyan), var(--purple));
-  color: #000; box-shadow: 0 4px 22px rgba(0,210,255,.28);
+/* ── MIC ── */
+.mic-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,210,255,.5); }
-.btn-primary:active { transform: none; }
 
-.btn-ghost {
-  background: transparent; border: 1px solid var(--border); color: var(--text);
+.mic-ring {
+  position: relative;
 }
-.btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(0,210,255,.18); }
 
-.btn-del {
-  background: transparent; border: 1px solid rgba(255,51,102,.35); color: var(--red);
-  padding: 5px 11px; font-size: .76rem; border-radius: 7px;
+.mic-btn {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #5b5ef4, #7c3aed);
+  color: #fff;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(91,94,244,.4);
+  position: relative;
+  z-index: 1;
 }
-.btn-del:hover { background: rgba(255,51,102,.1); box-shadow: 0 0 10px rgba(255,51,102,.3); }
 
-/* ── DATE NAV ── */
-.date-nav { display: flex; align-items: center; gap: 12px; }
-.date-display { flex:1; text-align:center; font-size:1rem; font-weight:600; color:var(--cyan); }
+.mic-btn:active { transform: scale(.95); }
+.mic-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-/* ── SESSION LIST ── */
-.session-item {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 13px 16px;
-  background: rgba(0,0,0,.32); border: 1px solid rgba(0,210,255,.1);
-  border-radius: 11px; margin-bottom: 8px;
-  transition: all .25s; animation: slideIn .25s ease;
+.mic-btn.recording {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  box-shadow: 0 4px 20px rgba(239,68,68,.45);
+  animation: micPulse 1s ease-in-out infinite;
 }
-@keyframes slideIn { from { opacity:0; transform:translateX(-16px); } to { opacity:1; transform:none; } }
-.session-item:hover { border-color: var(--border); background: rgba(0,210,255,.04); }
 
-.session-ex { font-weight:600; color:var(--cyan); font-size:.9rem; }
-.session-sub { font-size:.78rem; color:var(--dim); margin-top:2px; }
-.session-total { font-size:1.15rem; font-weight:900; color:var(--green); text-shadow:0 0 10px rgba(0,255,153,.4); }
-
-/* ── DAY TOTAL ── */
-.day-footer {
-  display:none; text-align:right; margin-top:14px; padding-top:14px;
-  border-top:1px solid var(--border);
+@keyframes micPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
 }
-.day-footer span { color:var(--dim); font-size:.82rem; }
-.day-num { font-size:1.5rem; font-weight:900; color:var(--green); }
 
-/* ── STATS GRID ── */
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
-
-.stat-card {
-  background: rgba(0,0,0,.38); border: 1px solid var(--border);
-  border-radius: 13px; padding: 20px; text-align: center;
-  transition: all .3s; position: relative; overflow: hidden;
+.mic-btn.recording::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(239,68,68,.4);
+  animation: ripple 1.2s linear infinite;
 }
-.stat-card::before {
-  content:''; position:absolute; top:0; left:0; right:0; height:2px;
-  background: linear-gradient(90deg, var(--cyan), var(--purple));
-}
-.stat-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,210,255,.18); border-color:var(--cyan); }
 
-.stat-val {
-  font-size: 1.9rem; font-weight:900;
-  background: linear-gradient(135deg, var(--cyan), var(--purple));
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+@keyframes ripple {
+  0% { transform: scale(.85); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
 }
-.stat-lbl { font-size:.68rem; color:var(--dim); letter-spacing:.12em; margin-top:4px; }
 
-/* ── CHART ── */
-.chart-box { position:relative; height:280px; }
-
-/* ── EXERCISE BREAKDOWN ── */
-.ex-row {
-  display:flex; align-items:center; gap:12px;
-  padding:11px 0; border-bottom:1px solid rgba(255,255,255,.04);
+.mic-status {
+  font-size: .8rem;
+  color: var(--text2);
+  text-align: center;
+  line-height: 1.4;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
 }
-.ex-row-name { width:110px; font-size:.83rem; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ex-bar-bg { flex:1; height:7px; background:rgba(255,255,255,.05); border-radius:4px; overflow:hidden; }
-.ex-bar-fill { height:100%; border-radius:4px; transition:width .8s cubic-bezier(.4,0,.2,1); }
-.ex-row-cnt { width:72px; text-align:right; font-size:.83rem; color:var(--cyan); font-weight:700; }
 
-/* ── LEVEL GRID ── */
-.lv-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(56px,1fr)); gap:8px; }
+.mic-status.on {
+  color: var(--danger);
+  font-weight: 700;
+}
 
-.lv-pip {
-  aspect-ratio:1; border-radius:10px; display:flex; align-items:center; justify-content:center;
-  font-size:.72rem; font-weight:800; border:1px solid; transition:all .3s; cursor:default;
+.no-speech-warn {
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.25);
+  color: var(--danger);
+  padding: 10px 14px;
+  border-radius: var(--radius-s);
+  font-size: .8rem;
+  text-align: center;
+  line-height: 1.5;
 }
-.lv-pip.done { background:rgba(0,210,255,.12); border-color:var(--cyan); color:var(--cyan); }
-.lv-pip.now {
-  background:linear-gradient(135deg,var(--cyan),var(--purple));
-  border-color:var(--cyan); color:#000;
-  animation:lvpulse 2s infinite;
+
+/* ── TEXTAREA ── */
+.input-wrap { position: relative; }
+
+textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 13px 14px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-s);
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+  line-height: 1.65;
+  resize: vertical;
+  outline: none;
+  transition: border-color .2s;
 }
-.lv-pip.lock { background:rgba(255,255,255,.02); border-color:rgba(255,255,255,.08); color:rgba(255,255,255,.18); }
-@keyframes lvpulse {
-  0%,100% { box-shadow:0 0 8px rgba(0,210,255,.5); }
-  50% { box-shadow:0 0 22px rgba(0,210,255,.9), 0 0 44px rgba(168,85,247,.4); }
+
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--text2); opacity: .6; }
+
+.input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.char-count { font-size: .74rem; color: var(--text2); }
+
+.clear-btn {
+  font-size: .74rem;
+  color: var(--text2);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 6px;
+  transition: color .15s;
+}
+
+.clear-btn:hover { color: var(--danger); }
+
+/* ── CONVERT BTN ── */
+.convert-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: linear-gradient(135deg, #5b5ef4, #7c3aed);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: .04em;
+  transition: all .2s;
+  box-shadow: 0 4px 16px rgba(91,94,244,.3);
+}
+
+.convert-btn:hover {
+  opacity: .92;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(91,94,244,.4);
+}
+
+.convert-btn:active { transform: translateY(0); }
+
+/* ── RESULTS ── */
+.result-empty {
+  text-align: center;
+  color: var(--text2);
+  font-size: .88rem;
+  padding: 24px 0;
+  line-height: 1.6;
+}
+
+.result-empty .icon { font-size: 2rem; display: block; margin-bottom: 8px; opacity: .5; }
+
+.phrase-item {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: border-color .2s, box-shadow .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.phrase-item:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 12px var(--accent-t);
+}
+
+.phrase-score {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: .68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-l);
+  color: var(--accent);
+}
+
+.phrase-sub {
+  font-size: .78rem;
+  color: var(--text2);
+  margin-bottom: 5px;
+  padding-right: 44px;
+}
+
+.phrase-main {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.phrase-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.act-btn {
+  flex: 1;
+  padding: 8px 6px;
+  min-height: 40px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text2);
+  font-size: .77rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .18s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.act-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-t);
+}
+
+.act-btn.speak:hover {
+  border-color: var(--success);
+  color: var(--success);
+  background: rgba(5,150,105,.08);
+}
+
+.act-btn.copy-ok {
+  border-color: var(--success);
+  color: var(--success);
+  background: rgba(5,150,105,.08);
 }
 
 /* ── HISTORY ── */
-.hist-day { margin-bottom:20px; }
-.hist-date {
-  font-size:.73rem; color:var(--cyan); letter-spacing:.14em;
-  padding:7px 12px; background:rgba(0,210,255,.05);
-  border-left:3px solid var(--cyan); border-radius:0 8px 8px 0;
-  margin-bottom:8px;
+.hist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
 }
+
+.hist-clear {
+  font-size: .74rem;
+  color: var(--text2);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.hist-clear:hover { color: var(--danger); }
+
+.hist-empty {
+  text-align: center;
+  color: var(--text2);
+  font-size: .85rem;
+  padding: 16px 0;
+}
+
 .hist-item {
-  display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;
-  padding:9px 13px; background:rgba(0,0,0,.2);
-  border-radius:8px; margin-bottom:5px; font-size:.83rem;
-  border:1px solid rgba(255,255,255,.04);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  transition: all .18s;
+  gap: 8px;
 }
 
-/* ── EXERCISE CHIPS ── */
-.ex-chip {
-  display:inline-flex; align-items:center; gap:8px;
-  background:rgba(0,0,0,.32); border:1px solid var(--border);
-  border-radius:9px; padding:8px 13px; margin:5px;
-  font-size:.83rem; transition:all .25s;
+.hist-del {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text2);
+  font-size: .8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
 }
-.ex-chip:hover { border-color:var(--cyan); background:rgba(0,210,255,.04); }
-.ex-chip .ex-cnt { font-size:.72rem; color:var(--dim); }
 
-/* ── ADD EX ROW ── */
-.add-row { display:flex; gap:10px; }
-.add-row input { flex:1; }
+.hist-del:hover {
+  background: rgba(239,68,68,.12);
+  color: var(--danger);
+}
 
-/* ── EMPTY ── */
-.empty { text-align:center; padding:36px; color:var(--dim); }
-.empty-ico { font-size:2.8rem; opacity:.3; margin-bottom:8px; }
+.hist-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-t);
+}
+
+.hist-left { min-width: 0; }
+
+.hist-text {
+  font-size: .88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hist-meta {
+  font-size: .7rem;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+.hist-time {
+  font-size: .72rem;
+  color: var(--text2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 /* ── TOAST ── */
 .toast {
-  position:fixed; bottom:26px; right:26px;
-  background:linear-gradient(135deg, rgba(0,210,255,.13), rgba(168,85,247,.13));
-  border:1px solid var(--cyan); border-radius:13px;
-  padding:14px 22px; font-size:.88rem; z-index:10000;
-  backdrop-filter:blur(20px); box-shadow:0 0 28px rgba(0,210,255,.25);
-  animation:toastIn .35s ease;
-  max-width:320px;
-}
-@keyframes toastIn { from { transform:translateY(16px); opacity:0; } to { opacity:1; transform:none; } }
-
-/* ── REPS FLOAT ── */
-.reps-pop {
-  position:fixed; pointer-events:none;
-  font-size:1.4rem; font-weight:900;
-  color:var(--green); text-shadow:0 0 14px rgba(0,255,153,.9);
-  animation:repsPop 1.2s ease forwards; z-index:10001;
-}
-@keyframes repsPop {
-  0%   { opacity:1; transform:translateY(0) scale(1); }
-  80%  { opacity:1; }
-  100% { opacity:0; transform:translateY(-72px) scale(1.15); }
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--accent);
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  transition: transform .28s cubic-bezier(.34,1.56,.64,1);
+  z-index: 999;
+  box-shadow: var(--shadow-m);
+  pointer-events: none;
+  white-space: nowrap;
 }
 
-/* ── LV UP OVERLAY ── */
-.lvup-overlay {
-  position:fixed; inset:0;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  z-index:10002; pointer-events:none;
-  animation:lvupFade 2.8s ease forwards;
+.toast.visible {
+  transform: translateX(-50%) translateY(0);
 }
-@keyframes lvupFade { 0%,100%{ opacity:0; } 12%,80%{ opacity:1; } }
-.lvup-text {
-  font-size:clamp(3rem,10vw,6rem); font-weight:900; letter-spacing:.3em;
-  background:linear-gradient(120deg,var(--cyan),var(--yellow),var(--purple));
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-  filter:drop-shadow(0 0 30px rgba(0,210,255,.9));
-  animation:lvupScale 2.8s ease forwards;
-}
-@keyframes lvupScale {
-  0%{ transform:scale(.3); } 20%{ transform:scale(1.18); } 35%,78%{ transform:scale(1); } 100%{ transform:scale(1.4); }
-}
-.lvup-sub { color:var(--yellow); font-size:1rem; letter-spacing:.25em; margin-top:10px; font-weight:700; }
 
-/* ── MISSION ── */
-.mission-wrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
-.mission-label { font-size:.68rem; color:var(--dim); letter-spacing:.12em; margin-bottom:4px; }
-.mission-name  { font-size:1rem; font-weight:700; color:var(--cyan); }
-.mission-track { flex:1; min-width:120px; }
-.mission-bar-bg   { height:8px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; margin-top:6px; }
-.mission-bar-fill { height:100%; border-radius:4px;
-  background:linear-gradient(90deg,var(--green),var(--cyan));
-  transition:width .7s cubic-bezier(.4,0,.2,1); box-shadow:0 0 8px var(--green); }
-.mission-pct  { font-size:.68rem; color:var(--dim); margin-top:4px; text-align:right; }
-.mission-done { color:var(--green); font-size:.9rem; font-weight:900; white-space:nowrap;
-  text-shadow:0 0 12px rgba(0,255,153,.6); }
-
-/* ── RESPONSIVE ── */
-@media (max-width:620px) {
-  .form-row { grid-template-columns:1fr 1fr; }
-  .form-row .btn { grid-column:span 2; }
-  .stat-grid { grid-template-columns:1fr 1fr; }
-  .level-badge { padding:12px 18px; gap:12px; }
-  .xp-wrap { width:130px; }
-  nav { flex-wrap:wrap; }
-  .nb { flex:none; width:calc(50% - 5px); }
+/* ── LOADING DOTS ── */
+.dots::after {
+  content: '';
+  animation: dots 1.2s steps(3,end) infinite;
 }
+
+@keyframes dots {
+  0%   { content: '.'; }
+  33%  { content: '..'; }
+  66%  { content: '...'; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<!-- HEADER -->
-<header>
-  <div class="logo">BODY FORGE</div>
-  <div class="subtitle">自重トレーニング管理システム</div>
-  <div class="level-badge">
-    <div class="badge-block">
-      <div class="badge-label">LEVEL</div>
-      <div class="badge-val" id="hLevel">1</div>
-    </div>
-    <div class="xp-wrap">
-      <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
-      <div class="xp-txt" id="xpTxt">0 / 100 reps</div>
-    </div>
-    <div class="badge-block">
-      <div class="badge-label">TOTAL REPS</div>
-      <div class="badge-val" id="hTotal">0</div>
-    </div>
-    <div class="badge-block">
-      <div class="badge-label">TODAY</div>
-      <div class="badge-val" id="hToday">0</div>
-    </div>
-  </div>
+<header class="app-header">
+  <h1>🎤 日英フレーズ変換</h1>
+  <p>音声・テキストで入力してフレーズを変換</p>
 </header>
 
-<!-- NAV -->
-<nav>
-  <button class="nb active" data-tab="today">TODAY</button>
-  <button class="nb" data-tab="history">HISTORY</button>
-  <button class="nb" data-tab="stats">STATS</button>
-  <button class="nb" data-tab="exercises">EXERCISES</button>
-</nav>
+<div class="container">
 
-<!-- TODAY -->
-<div id="tab-today" class="tab active">
-  <div class="panel">
-    <div class="panel-title">日付選択</div>
-    <div class="date-nav">
-      <button class="btn btn-ghost" id="prevDay">◀</button>
-      <div class="date-display" id="dateDisp"></div>
-      <button class="btn btn-ghost" id="nextDay">▶</button>
+  <!-- 言語選択 -->
+  <div class="card">
+    <div class="section-title">入力言語</div>
+    <div class="lang-row">
+      <button class="lang-btn active" id="btnJa" onclick="setLang('ja')">🇯🇵 日本語</button>
+      <button class="lang-btn" id="btnEn" onclick="setLang('en')">🇺🇸 English</button>
     </div>
   </div>
-  <div class="panel" id="missionPanel">
-    <div class="panel-title">TODAY'S MISSION</div>
-    <div class="mission-wrap">
-      <div>
-        <div class="mission-label">TARGET EXERCISE</div>
-        <div class="mission-name" id="missionEx">—</div>
-      </div>
-      <div class="mission-track">
-        <div class="mission-label"><span id="missionDone">0</span> / <span id="missionTarget">0</span> reps</div>
-        <div class="mission-bar-bg"><div class="mission-bar-fill" id="missionFill" style="width:0%"></div></div>
-        <div class="mission-pct" id="missionPct">0%</div>
-      </div>
-      <div class="mission-done" id="missionStatus"></div>
+
+  <!-- カテゴリ -->
+  <div class="card">
+    <div class="section-title">カテゴリ</div>
+    <div class="cat-row" id="catRow">
+      <button class="cat-btn active" data-cat="daily"        onclick="setCat(this)">💬 日常会話</button>
+      <button class="cat-btn"        data-cat="travel"       onclick="setCat(this)">✈️ 旅行</button>
+      <button class="cat-btn"        data-cat="work"         onclick="setCat(this)">💼 仕事</button>
+      <button class="cat-btn"        data-cat="hospitality"  onclick="setCat(this)">🤝 接客</button>
+      <button class="cat-btn"        data-cat="sns"          onclick="setCat(this)">📱 SNS/DM</button>
     </div>
   </div>
-  <div class="panel">
-    <div class="panel-title">ワークアウト記録</div>
-    <div class="form-row">
-      <div>
-        <label>種目</label>
-        <select id="exSel"></select>
+
+  <!-- 音声入力 -->
+  <div class="card">
+    <div class="section-title">音声入力</div>
+    <div id="speechWarn"></div>
+    <div class="mic-area">
+      <div class="mic-ring">
+        <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
       </div>
-      <div>
-        <label>セット数</label>
-        <input type="number" id="setsIn" value="3" min="1" max="99">
-      </div>
-      <div>
-        <label>1セット回数</label>
-        <input type="number" id="repsIn" value="10" min="1" max="999">
-      </div>
-      <div style="padding-top:20px">
-        <button class="btn btn-primary" id="addBtn" style="width:100%;white-space:nowrap">+ ADD</button>
+      <p class="mic-status" id="micStatus">タップして音声入力を開始</p>
+    </div>
+  </div>
+
+  <!-- テキスト入力 -->
+  <div class="card">
+    <div class="section-title">テキスト入力</div>
+    <div class="input-wrap">
+      <textarea id="inputText"
+        placeholder="ここに入力してください..."
+        oninput="onInputChange()"
+        onkeydown="handleKey(event)"></textarea>
+    </div>
+    <div class="input-footer">
+      <span class="char-count" id="charCount">0 文字</span>
+      <button class="clear-btn" onclick="clearInput()">クリア ✕</button>
+    </div>
+  </div>
+
+  <!-- 変換ボタン -->
+  <div class="card" style="padding:12px;">
+    <button class="convert-btn" onclick="doConvert()">🔄 フレーズ変換</button>
+  </div>
+
+  <!-- 変換結果 -->
+  <div class="card" id="resultCard">
+    <div class="section-title">変換結果</div>
+    <div id="resultArea">
+      <div class="result-empty">
+        <span class="icon">💬</span>
+        テキストを入力して「フレーズ変換」を押してください
       </div>
     </div>
   </div>
-  <div class="panel">
-    <div class="panel-title">本日のセッション</div>
-    <div id="sessionList"></div>
-    <div class="day-footer" id="dayFooter">
-      <span>本日の合計：</span>
-      <span class="day-num" id="dayNum">0</span>
-      <span> reps</span>
+
+  <!-- 履歴 -->
+  <div class="card">
+    <div class="hist-header">
+      <div class="section-title" style="margin-bottom:0">履歴（直近20件）</div>
+      <button class="hist-clear" onclick="clearHistory()">全削除</button>
     </div>
+    <div id="histArea"><div class="hist-empty">履歴はありません</div></div>
   </div>
-</div>
 
-<!-- HISTORY -->
-<div id="tab-history" class="tab">
-  <div class="panel">
-    <div class="panel-title">トレーニング履歴</div>
-    <div id="histList"></div>
-  </div>
-</div>
+</div><!-- /container -->
 
-<!-- STATS -->
-<div id="tab-stats" class="tab">
-  <div class="stat-grid" id="statGrid"></div>
-  <div class="panel">
-    <div class="panel-title">日別総回数（直近30日）</div>
-    <div class="chart-box"><canvas id="dailyChart"></canvas></div>
-  </div>
-  <div class="panel">
-    <div class="panel-title">種目別推移（直近30日 / 上位5種目）</div>
-    <div class="chart-box"><canvas id="exChart"></canvas></div>
-  </div>
-  <div class="panel">
-    <div class="panel-title">種目別累計回数</div>
-    <div id="exBreakdown"></div>
-  </div>
-  <div class="panel">
-    <div class="panel-title">レベル進捗マップ</div>
-    <div class="lv-grid" id="lvGrid"></div>
-  </div>
-</div>
-
-<!-- EXERCISES -->
-<div id="tab-exercises" class="tab">
-  <div class="panel">
-    <div class="panel-title">種目を追加</div>
-    <div class="add-row">
-      <input type="text" id="newExIn" placeholder="例：ダイヤモンド腕立て" maxlength="20">
-      <button class="btn btn-primary" id="addExBtn">追加</button>
-    </div>
-  </div>
-  <div class="panel">
-    <div class="panel-title">登録済み種目</div>
-    <div id="exList"></div>
-  </div>
-</div>
-
-</div><!-- /wrap -->
+<div class="toast" id="toast"></div>
 
 <script>
-// ── CONSTANTS ──
-const LV_THRESH = [
-  0,100,300,600,1000,1500,2200,3000,4000,5500,
-  7500,10000,13500,18000,24000,31000,40000,52000,66000,82000
-];
-const EX_COLORS = ['#00d2ff','#a855f7','#00ff99','#ff6b6b','#ffd700','#ff88cc','#88ffcc','#ffaa44'];
-const DEFAULT_EX = ['腕立て伏せ','懸垂','スクワット','ディップス','腹筋','バーピー'];
-
-// ── STATE ──
-let db = { exercises: [...DEFAULT_EX], logs: {} };
-let curDate = todayStr();
-let charts = {};
-
-function todayStr() {
-  return new Date().toISOString().split('T')[0];
-}
-
-function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ── STORAGE ──
-function load() {
-  try { const s = localStorage.getItem('bforge'); if(s) db = JSON.parse(s); } catch(e){}
-}
-function save() { localStorage.setItem('bforge', JSON.stringify(db)); }
-
-// ── LEVEL ──
-function totalReps() {
-  return Object.values(db.logs).flat().reduce((s,e) => s + e.sets*e.reps, 0);
-}
-
-function dayReps(date) {
-  return (db.logs[date]||[]).reduce((s,e) => s + e.sets*e.reps, 0);
-}
-
-function levelOf(total) {
-  let lv = 1;
-  for(let i = LV_THRESH.length-1; i>=0; i--) {
-    if(total >= LV_THRESH[i]) { lv = i+1; break; }
-  }
-  return Math.min(lv, LV_THRESH.length);
-}
-
-function lvProgress(total) {
-  const lv = levelOf(total);
-  const cur = LV_THRESH[lv-1];
-  const nxt = LV_THRESH[lv] ?? (cur + 100000);
-  const isMax = lv >= LV_THRESH.length;
-  return { lv, pct: isMax ? 100 : (total-cur)/(nxt-cur)*100, cur: total-cur, needed: nxt-cur, isMax };
-}
-
-function exTotals() {
-  const t = {};
-  for(const day in db.logs) {
-    for(const e of db.logs[day]) t[e.exercise] = (t[e.exercise]||0) + e.sets*e.reps;
-  }
-  return t;
-}
-
-// ── HEADER ──
-function updateHeader() {
-  const tot = totalReps();
-  const lp = lvProgress(tot);
-  document.getElementById('hLevel').textContent = lp.lv;
-  document.getElementById('hTotal').textContent = tot.toLocaleString();
-  document.getElementById('hToday').textContent = dayReps(curDate).toLocaleString();
-  document.getElementById('xpFill').style.width = lp.pct + '%';
-  document.getElementById('xpTxt').textContent = lp.isMax
-    ? 'MAX LEVEL'
-    : `${lp.cur.toLocaleString()} / ${lp.needed.toLocaleString()} reps`;
-}
-
-// ── DATE ──
-function fmtDate(str) {
-  const d = new Date(str + 'T00:00:00');
-  return d.toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
-}
-
-function updateDateDisp() {
-  document.getElementById('dateDisp').textContent = fmtDate(curDate);
-}
-
-// ── SESSION LIST ──
-function renderSessions() {
-  const list = document.getElementById('sessionList');
-  const footer = document.getElementById('dayFooter');
-  const entries = db.logs[curDate] || [];
-
-  if(!entries.length) {
-    list.innerHTML = `<div class="empty"><div class="empty-ico">⚡</div><div>まだ記録がありません</div></div>`;
-    footer.style.display = 'none';
-    return;
-  }
-
-  list.innerHTML = entries.map((e, i) => `
-    <div class="session-item">
-      <div>
-        <div class="session-ex">${esc(e.exercise)}</div>
-        <div class="session-sub">${e.sets} セット × ${e.reps} 回</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="session-total">${(e.sets*e.reps).toLocaleString()} reps</div>
-        <button class="btn-del" data-del="${i}">✕</button>
-      </div>
-    </div>
-  `).join('');
-
-  footer.style.display = 'block';
-  document.getElementById('dayNum').textContent = dayReps(curDate).toLocaleString();
-}
-
-// ── HISTORY ──
-function renderHistory() {
-  const el = document.getElementById('histList');
-  const dates = Object.keys(db.logs).filter(d => db.logs[d]?.length).sort().reverse();
-
-  if(!dates.length) {
-    el.innerHTML = `<div class="empty"><div class="empty-ico">📋</div><div>まだ履歴がありません</div></div>`;
-    return;
-  }
-
-  el.innerHTML = dates.map(date => {
-    const entries = db.logs[date];
-    const tot = entries.reduce((s,e) => s+e.sets*e.reps, 0);
-    const d = new Date(date+'T00:00:00');
-    const ds = d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
-    return `
-      <div class="hist-day">
-        <div class="hist-date">${esc(ds)} — <span style="color:var(--green)">${tot.toLocaleString()} reps</span></div>
-        ${entries.map(e => `
-          <div class="hist-item">
-            <span>${esc(e.exercise)}</span>
-            <span style="color:var(--dim)">${e.sets} セット × ${e.reps} 回</span>
-            <span style="color:var(--cyan)">${(e.sets*e.reps).toLocaleString()} reps</span>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }).join('');
-}
-
-// ── STATS ──
-function renderStats() {
-  const tot = totalReps();
-  const lp = lvProgress(tot);
-  const activeDays = Object.keys(db.logs).filter(d => db.logs[d]?.length).length;
-  const dayVals = Object.keys(db.logs).map(d => dayReps(d)).filter(v => v>0);
-  const best = dayVals.length ? Math.max(...dayVals) : 0;
-  const avg  = dayVals.length ? Math.round(dayVals.reduce((a,b)=>a+b,0)/dayVals.length) : 0;
-
-  document.getElementById('statGrid').innerHTML = [
-    [tot.toLocaleString(), 'TOTAL REPS'],
-    [`LV.${lp.lv}`, 'CURRENT LEVEL'],
-    [activeDays, 'ACTIVE DAYS'],
-    [best.toLocaleString(), 'BEST DAY'],
-    [avg.toLocaleString(), 'AVG / DAY'],
-    [db.exercises.length, 'EXERCISES'],
-  ].map(([v,l]) => `
-    <div class="stat-card">
-      <div class="stat-val">${v}</div>
-      <div class="stat-lbl">${l}</div>
-    </div>
-  `).join('');
-
-  renderDailyChart();
-  renderExChart();
-  renderExBreakdown();
-  renderLvGrid();
-}
-
-function last30Days() {
-  const days = [];
-  for(let i=29;i>=0;i--) {
-    const d = new Date(); d.setDate(d.getDate()-i);
-    days.push(d.toISOString().split('T')[0]);
-  }
-  return days;
-}
-
-const chartCfg = {
-  plugins: { legend: { labels: { color:'rgba(200,220,255,.65)', font:{size:11}, padding:14 } } },
-  tooltip: { backgroundColor:'rgba(4,4,18,.92)', borderColor:'#00d2ff', borderWidth:1 }
+// ════════════════════════════════════════
+//  DICTIONARY
+// ════════════════════════════════════════
+const DICT = {
+  daily: [
+    {ja:'こんにちは',          en:'Hello'},
+    {ja:'こんにちわ',          en:'Hello'},
+    {ja:'やあ',                en:'Hi'},
+    {ja:'おはようございます',  en:'Good morning'},
+    {ja:'おはよう',            en:'Good morning'},
+    {ja:'こんばんは',          en:'Good evening'},
+    {ja:'おやすみなさい',      en:'Good night'},
+    {ja:'おやすみ',            en:'Good night'},
+    {ja:'ありがとうございます', en:'Thank you very much'},
+    {ja:'ありがとう',          en:'Thank you'},
+    {ja:'どうもありがとう',    en:'Thank you so much'},
+    {ja:'どういたしまして',    en:"You're welcome"},
+    {ja:'いえいえ',            en:"Not at all"},
+    {ja:'すみません',          en:'Excuse me'},
+    {ja:'ごめんなさい',        en:"I'm sorry"},
+    {ja:'申し訳ありません',    en:'I sincerely apologize'},
+    {ja:'お元気ですか',        en:'How are you?'},
+    {ja:'元気ですか',          en:'How are you?'},
+    {ja:'元気です',            en:"I'm fine, thank you"},
+    {ja:'はい',                en:'Yes'},
+    {ja:'いいえ',              en:'No'},
+    {ja:'そうです',            en:"That's right"},
+    {ja:'違います',            en:"That's not right"},
+    {ja:'わかりました',        en:'I understand'},
+    {ja:'わかりません',        en:"I don't understand"},
+    {ja:'知りません',          en:"I don't know"},
+    {ja:'もう一度言ってください', en:'Could you say that again, please?'},
+    {ja:'ゆっくり話してください', en:'Please speak slowly'},
+    {ja:'英語で何と言いますか', en:'How do you say it in English?'},
+    {ja:'よろしくお願いします', en:'Nice to meet you'},
+    {ja:'初めまして',          en:'Nice to meet you'},
+    {ja:'名前は何ですか',      en:'What is your name?'},
+    {ja:'私の名前は',          en:'My name is'},
+    {ja:'どこから来ましたか',  en:'Where are you from?'},
+    {ja:'日本から来ました',    en:'I am from Japan'},
+    {ja:'お久しぶりです',      en:'Long time no see'},
+    {ja:'また会いましょう',    en:'See you again'},
+    {ja:'さようなら',          en:'Goodbye'},
+    {ja:'またね',              en:'See you'},
+    {ja:'バイバイ',            en:'Bye bye'},
+    {ja:'気をつけて',          en:'Take care'},
+    {ja:'いってきます',        en:"I'm off"},
+    {ja:'ただいま',            en:"I'm home"},
+    {ja:'いただきます',        en:"Let's eat"},
+    {ja:'ごちそうさまでした',  en:'That was delicious'},
+    {ja:'おめでとうございます', en:'Congratulations'},
+    {ja:'おめでとう',          en:'Congratulations'},
+    {ja:'頑張ってください',    en:'Good luck'},
+    {ja:'頑張って',            en:'Good luck'},
+    {ja:'お大事に',            en:'Take care of yourself'},
+    {ja:'どうぞ',              en:'Please go ahead'},
+    {ja:'大丈夫ですか',        en:'Are you okay?'},
+    {ja:'大丈夫です',          en:"I'm okay"},
+    {ja:'嬉しいです',          en:"I'm happy"},
+    {ja:'悲しいです',          en:"I'm sad"},
+    {ja:'疲れました',          en:"I'm tired"},
+    {ja:'眠いです',            en:"I'm sleepy"},
+    {ja:'お腹が空きました',    en:"I'm hungry"},
+    {ja:'のどが渇きました',    en:"I'm thirsty"},
+    {ja:'暑いです',            en:"It's hot"},
+    {ja:'寒いです',            en:"It's cold"},
+    {ja:'かわいい',            en:'Cute'},
+    {ja:'すごい',              en:'Amazing'},
+    {ja:'本当に',              en:'Really'},
+    {ja:'もちろん',            en:'Of course'},
+    {ja:'たぶん',              en:'Maybe'},
+    {ja:'少し',                en:'A little'},
+    {ja:'たくさん',            en:'A lot'},
+    {ja:'いつですか',          en:'When is it?'},
+    {ja:'どこですか',          en:'Where is it?'},
+    {ja:'誰ですか',            en:'Who is it?'},
+    {ja:'何ですか',            en:'What is it?'},
+    {ja:'なぜですか',          en:'Why?'},
+    {ja:'どうやって',          en:'How?'},
+  ],
+  travel: [
+    {ja:'駅はどこですか',               en:'Where is the station?'},
+    {ja:'トイレはどこですか',           en:'Where is the restroom?'},
+    {ja:'お手洗いはどこですか',         en:'Where is the restroom?'},
+    {ja:'ホテルに行きたいです',         en:'I want to go to the hotel'},
+    {ja:'空港まで行きたいです',         en:'I want to go to the airport'},
+    {ja:'タクシーを呼んでください',     en:'Please call a taxi'},
+    {ja:'バス停はどこですか',           en:'Where is the bus stop?'},
+    {ja:'地下鉄はどこですか',           en:'Where is the subway?'},
+    {ja:'いくらですか',                 en:'How much is it?'},
+    {ja:'高すぎます',                   en:"That's too expensive"},
+    {ja:'安くしてください',             en:'Please make it cheaper'},
+    {ja:'これをください',               en:'I would like this please'},
+    {ja:'あれをください',               en:'I would like that please'},
+    {ja:'メニューをください',           en:'Could I have the menu please?'},
+    {ja:'おすすめは何ですか',           en:'What do you recommend?'},
+    {ja:'アレルギーがあります',         en:'I have an allergy'},
+    {ja:'ベジタリアンです',             en:"I'm vegetarian"},
+    {ja:'チェックインしたいです',       en:'I would like to check in'},
+    {ja:'チェックアウトしたいです',     en:'I would like to check out'},
+    {ja:'チェックアウトは何時ですか',   en:'What time is checkout?'},
+    {ja:'パスポートをなくしました',     en:'I lost my passport'},
+    {ja:'財布をなくしました',           en:'I lost my wallet'},
+    {ja:'助けてください',               en:'Please help me'},
+    {ja:'救急車を呼んでください',       en:'Please call an ambulance'},
+    {ja:'病院に連れて行ってください',   en:'Please take me to a hospital'},
+    {ja:'予約しています',               en:'I have a reservation'},
+    {ja:'予約をしたいです',             en:'I would like to make a reservation'},
+    {ja:'WiFiはありますか',             en:'Is there WiFi available?'},
+    {ja:'地図を見せてください',         en:'Could you show me on the map?'},
+    {ja:'写真を撮ってもいいですか',     en:'May I take a photo here?'},
+    {ja:'両替したいです',               en:'I would like to exchange money'},
+    {ja:'クレジットカードは使えますか', en:'Do you accept credit cards?'},
+    {ja:'領収書をください',             en:'Could I have a receipt please?'},
+    {ja:'荷物を預けられますか',         en:'Can I leave my luggage here?'},
+    {ja:'観光名所はどこですか',         en:'Where are the tourist attractions?'},
+    {ja:'おすすめのレストランはありますか', en:'Can you recommend a restaurant?'},
+    {ja:'ここから近いですか',           en:'Is it close from here?'},
+    {ja:'歩いて行けますか',             en:'Can I walk there?'},
+  ],
+  work: [
+    {ja:'よろしくお願いします',           en:'Best regards'},
+    {ja:'お世話になっております',         en:'Thank you for your continued support'},
+    {ja:'ご確認ください',                 en:'Please review this'},
+    {ja:'ご連絡ください',                 en:'Please contact me'},
+    {ja:'ご連絡お待ちしております',       en:"I look forward to hearing from you"},
+    {ja:'会議は何時ですか',               en:'What time is the meeting?'},
+    {ja:'会議に参加します',               en:'I will join the meeting'},
+    {ja:'報告書を送ります',               en:'I will send you the report'},
+    {ja:'締め切りはいつですか',           en:'When is the deadline?'},
+    {ja:'締め切りに間に合わないかもしれません', en:'I may not make the deadline'},
+    {ja:'進捗を教えてください',           en:'Please update me on the progress'},
+    {ja:'プロジェクトの進捗はどうですか', en:"What is the project's progress?"},
+    {ja:'ご提案があります',               en:'I have a proposal'},
+    {ja:'承りました',                     en:'Understood. I will take care of it'},
+    {ja:'かしこまりました',               en:'Certainly'},
+    {ja:'ご不明な点はありますか',         en:'Do you have any questions?'},
+    {ja:'ご協力ありがとうございます',     en:'Thank you for your cooperation'},
+    {ja:'少々お待ちください',             en:'Please wait a moment'},
+    {ja:'折り返しご連絡します',           en:'I will get back to you shortly'},
+    {ja:'メールでお送りします',           en:'I will send it to you by email'},
+    {ja:'ご検討ください',                 en:'Please consider it'},
+    {ja:'ご検討よろしくお願いします',     en:'Thank you for your consideration'},
+    {ja:'ミーティングをお願いしたい',     en:'I would like to schedule a meeting'},
+    {ja:'来週お時間はありますか',         en:'Are you available next week?'},
+    {ja:'明日の午後はいかがですか',       en:'How about tomorrow afternoon?'},
+    {ja:'プレゼンの準備ができました',     en:'The presentation is ready'},
+    {ja:'資料を共有します',               en:'I will share the materials'},
+    {ja:'ご意見をお聞かせください',       en:'I would appreciate your feedback'},
+    {ja:'ご質問があれば遠慮なくどうぞ',   en:'Please feel free to ask any questions'},
+    {ja:'お疲れ様でした',                 en:'Good work today'},
+  ],
+  hospitality: [
+    {ja:'いらっしゃいませ',                           en:'Welcome'},
+    {ja:'ご来店ありがとうございます',                 en:'Thank you for visiting us'},
+    {ja:'何名様ですか',                               en:'How many people in your party?'},
+    {ja:'ご予約はありますか',                         en:'Do you have a reservation?'},
+    {ja:'こちらへどうぞ',                             en:'This way, please'},
+    {ja:'少々お待ちください',                         en:'One moment please'},
+    {ja:'ご注文はお決まりですか',                     en:'Are you ready to order?'},
+    {ja:'かしこまりました',                           en:'Certainly'},
+    {ja:'ご不便をおかけして申し訳ありません',         en:'We sincerely apologize for the inconvenience'},
+    {ja:'またのご来店をお待ちしております',           en:'We look forward to seeing you again'},
+    {ja:'お会計はこちらでよろしいですか',             en:'Is this correct for your bill?'},
+    {ja:'サービス料は含まれています',                 en:'Service charge is included'},
+    {ja:'テイクアウトですか',                         en:'Is this for takeout?'},
+    {ja:'こちらでお召し上がりですか',                 en:'Will you be dining in?'},
+    {ja:'セットメニューはいかがですか',               en:'Would you like a set menu?'},
+    {ja:'アレルギーはありますか',                     en:'Do you have any food allergies?'},
+    {ja:'お荷物をお預かりします',                     en:'I will take care of your luggage'},
+    {ja:'ご不明な点がありましたらお申し付けください', en:'Please let us know if you need anything'},
+    {ja:'本日の特別メニューです',                     en:"Here is today's special menu"},
+    {ja:'ただいまご準備中です',                       en:'It is currently being prepared'},
+    {ja:'お待たせしました',                           en:'Thank you for waiting'},
+    {ja:'こちらがご注文の品です',                     en:'Here is your order'},
+    {ja:'どうぞごゆっくり',                           en:'Please take your time'},
+    {ja:'ありがとうございました',                     en:'Thank you very much'},
+  ],
+  sns: [
+    {ja:'フォローありがとう',         en:'Thanks for the follow!'},
+    {ja:'フォローしてくれてありがとう', en:'Thank you for following me!'},
+    {ja:'いいね！',                   en:'Love it!'},
+    {ja:'すごい！',                   en:'Amazing!'},
+    {ja:'素敵！',                     en:'So lovely!'},
+    {ja:'かわいい',                   en:'So cute!'},
+    {ja:'かっこいい',                 en:'Cool!'},
+    {ja:'面白い！',                   en:'Interesting!'},
+    {ja:'おめでとう！',               en:'Congratulations!'},
+    {ja:'応援しています',             en:"I'm rooting for you!"},
+    {ja:'DMください',                 en:'Please DM me!'},
+    {ja:'コラボしませんか',           en:'Would you like to collaborate?'},
+    {ja:'シェアしてもいいですか',     en:'May I share this?'},
+    {ja:'リポストします',             en:'Reposting this!'},
+    {ja:'投稿見ました',               en:'I saw your post!'},
+    {ja:'最新の投稿をチェックして',   en:'Check out my latest post!'},
+    {ja:'プロフィールをチェックして', en:'Check out my profile!'},
+    {ja:'コメントありがとう',         en:'Thanks for the comment!'},
+    {ja:'フォローしました',           en:'Just followed you!'},
+    {ja:'また投稿します',             en:"I'll post again soon!"},
+    {ja:'毎日更新しています',         en:'Posting every day!'},
+    {ja:'チェックしてね',             en:'Check it out!'},
+    {ja:'新しい動画を投稿しました',   en:'I posted a new video!'},
+    {ja:'いつも見てくれてありがとう', en:'Thank you for always watching!'},
+    {ja:'保存した',                   en:'Saved!'},
+    {ja:'シェアした',                 en:'Shared!'},
+    {ja:'これは最高',                 en:'This is the best!'},
+    {ja:'好きです',                   en:'I love this!'},
+  ],
 };
 
-function renderDailyChart() {
-  const ctx = document.getElementById('dailyChart').getContext('2d');
-  if(charts.daily) charts.daily.destroy();
+// EN→JA reverse map built at init
+const DICT_EN = {};
+for (const cat in DICT) {
+  DICT_EN[cat] = DICT[cat].map(p => ({ ja: p.en, en: p.ja }));
+}
 
-  const days = last30Days();
-  const vals = days.map(d => dayReps(d));
-  const labels = days.map(d => { const dt=new Date(d+'T00:00:00'); return `${dt.getMonth()+1}/${dt.getDate()}`; });
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let lang     = 'ja';
+let category = 'daily';
+let isRec    = false;
+let recog    = null;
+let history  = JSON.parse(localStorage.getItem('jp-en-hist') || '[]');
 
-  charts.daily = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        label: '回数',
-        data: vals,
-        backgroundColor: vals.map(v => v>0 ? 'rgba(0,210,255,.28)' : 'rgba(255,255,255,.03)'),
-        borderColor:      vals.map(v => v>0 ? '#00d2ff'           : 'rgba(255,255,255,.08)'),
-        borderWidth: 1, borderRadius: 4,
-      }]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins: { ...chartCfg.plugins, legend:{display:false}, tooltip:{ ...chartCfg.tooltip, callbacks:{ label:c=>` ${c.raw.toLocaleString()} reps` } } },
-      scales: {
-        x: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} },
-        y: { grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} }
-      }
+// ════════════════════════════════════════
+//  LANGUAGE
+// ════════════════════════════════════════
+function setLang(l) {
+  lang = l;
+  document.getElementById('btnJa').classList.toggle('active', l === 'ja');
+  document.getElementById('btnEn').classList.toggle('active', l === 'en');
+  document.getElementById('inputText').placeholder =
+    l === 'ja' ? 'ここに日本語で入力してください...' : 'Type in English here...';
+  if (isRec) stopRec();
+}
+
+// ════════════════════════════════════════
+//  CATEGORY
+// ════════════════════════════════════════
+function setCat(btn) {
+  category = btn.dataset.cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════
+//  INPUT
+// ════════════════════════════════════════
+function onInputChange() {
+  const v = document.getElementById('inputText').value;
+  document.getElementById('charCount').textContent = v.length + ' 文字';
+}
+
+function clearInput() {
+  document.getElementById('inputText').value = '';
+  onInputChange();
+}
+
+function handleKey(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') doConvert();
+}
+
+// ════════════════════════════════════════
+//  SPEECH RECOGNITION
+// ════════════════════════════════════════
+(function initSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('speechWarn').innerHTML =
+      '<div class="no-speech-warn" style="margin-bottom:12px">⚠️ このブラウザは音声入力に対応していません。<br>Chrome または Safari（iOS）をご利用ください。</div>';
+    document.getElementById('micBtn').disabled = true;
+    return;
+  }
+  recog = new SR();
+  recog.continuous = false;
+  recog.interimResults = true;
+
+  recog.onresult = e => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t;
+      else interim += t;
     }
-  });
+    document.getElementById('inputText').value = final || interim;
+    onInputChange();
+    if (final) { stopRec(); doConvert(); }
+  };
+
+  recog.onerror = e => {
+    stopRec();
+    if (e.error === 'not-allowed') showToast('マイクのアクセスを許可してください');
+    else if (e.error === 'no-speech') showToast('音声を検出できませんでした');
+  };
+
+  recog.onend = () => { if (isRec) stopRec(); };
+})();
+
+function toggleMic() {
+  if (!recog) return;
+  if (isRec) stopRec();
+  else startRec();
 }
 
-function renderExChart() {
-  const ctx = document.getElementById('exChart').getContext('2d');
-  if(charts.ex) charts.ex.destroy();
+function startRec() {
+  try {
+    recog.lang = lang === 'ja' ? 'ja-JP' : 'en-US';
+    recog.start();
+    isRec = true;
+    const btn = document.getElementById('micBtn');
+    btn.classList.add('recording');
+    btn.textContent = '⏹';
+    const st = document.getElementById('micStatus');
+    st.innerHTML = '<span class="dots">録音中</span>';
+    st.classList.add('on');
+  } catch(e) { console.warn(e); }
+}
 
-  const days = last30Days();
-  const labels = days.map(d => { const dt=new Date(d+'T00:00:00'); return `${dt.getMonth()+1}/${dt.getDate()}`; });
+function stopRec() {
+  try { recog && recog.stop(); } catch(e) {}
+  isRec = false;
+  const btn = document.getElementById('micBtn');
+  btn.classList.remove('recording');
+  btn.textContent = '🎤';
+  const st = document.getElementById('micStatus');
+  st.textContent = 'タップして音声入力を開始';
+  st.classList.remove('on');
+}
 
-  const tots = exTotals();
-  const topEx = Object.entries(tots).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n])=>n);
+// ════════════════════════════════════════
+//  NORMALIZE & SCORE
+// ════════════════════════════════════════
+function norm(str) {
+  return str
+    .toLowerCase()
+    .replace(/[　-〿＀-￯]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)) // full→half
+    .replace(/[！？。、・\s,.!?'"　]/g, '')
+    .trim();
+}
 
-  const datasets = topEx.map((ex,i) => ({
-    label: ex,
-    data: days.map(d => (db.logs[d]||[]).filter(e=>e.exercise===ex).reduce((s,e)=>s+e.sets*e.reps,0)),
-    borderColor: EX_COLORS[i],
-    backgroundColor: EX_COLORS[i]+'22',
-    borderWidth: 2, pointRadius: 3, tension: .3, fill: false,
-  }));
+function score(input, candidate) {
+  const ni = norm(input);
+  const nc = norm(candidate);
+  if (!ni || !nc) return 0;
+  if (nc === ni) return 100;
+  if (nc.startsWith(ni) || ni.startsWith(nc)) return 90;
+  if (nc.includes(ni) || ni.includes(nc)) return 78;
 
-  charts.ex = new Chart(ctx, {
-    type: 'line',
-    data: { labels, datasets },
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins: { ...chartCfg.plugins, tooltip: chartCfg.tooltip },
-      scales: {
-        x: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} },
-        y: { grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'rgba(200,220,255,.45)',font:{size:9}} }
-      }
+  // bigram overlap
+  const bigrams = s => {
+    const r = new Set();
+    for (let i = 0; i < s.length - 1; i++) r.add(s.slice(i, i + 2));
+    return r;
+  };
+  const bi   = bigrams(ni);
+  const bc   = bigrams(nc);
+  const inter = [...bi].filter(g => bc.has(g)).length;
+  const union = new Set([...bi, ...bc]).size;
+  if (union === 0) return 0;
+  const jac = inter / union;
+
+  // char overlap fallback
+  let charHit = 0;
+  ni.split('').forEach(ch => { if (nc.includes(ch)) charHit++; });
+  const charSim = charHit / Math.max(ni.length, nc.length);
+
+  return Math.round(Math.max(jac, charSim) * 65);
+}
+
+// ════════════════════════════════════════
+//  CONVERT
+// ════════════════════════════════════════
+function doConvert() {
+  const input = document.getElementById('inputText').value.trim();
+  if (!input) { showToast('テキストを入力してください'); return; }
+
+  const dict = lang === 'ja' ? DICT[category] : DICT_EN[category];
+  const key  = lang === 'ja' ? 'ja' : 'en';
+
+  const ranked = dict
+    .map(p => ({ p, s: score(input, p[key]) }))
+    .filter(x => x.s >= 12)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 5);
+
+  const area = document.getElementById('resultArea');
+
+  if (!ranked.length) {
+    area.innerHTML = `<div class="result-empty">
+      <span class="icon">🔍</span>
+      一致するフレーズが見つかりませんでした<br>
+      <small>別のカテゴリや表現を試してみてください</small>
+    </div>`;
+    return;
+  }
+
+  addHistory(input);
+
+  area.innerHTML = ranked.map(({ p, s }) => {
+    const main = lang === 'ja' ? p.en : p.ja;   // 変換後
+    const sub  = lang === 'ja' ? p.ja : p.en;   // 元フレーズ
+    const spLang = lang === 'ja' ? 'en' : 'ja';
+    const safe = t => t.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return `
+    <div class="phrase-item">
+      <span class="phrase-score">${s}%</span>
+      <div class="phrase-sub">${esc(sub)}</div>
+      <div class="phrase-main">${esc(main)}</div>
+      <div class="phrase-actions">
+        <button class="act-btn speak"
+          onclick="speakText('${safe(main)}','${spLang}', this)">🔊 読み上げ</button>
+        <button class="act-btn"
+          onclick="copyText('${safe(main)}', this)">📋 コピー</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ════════════════════════════════════════
+//  SPEAK
+// ════════════════════════════════════════
+function speakText(text, l, btn) {
+  if (!window.speechSynthesis) { showToast('音声合成に対応していません'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = l === 'ja' ? 'ja-JP' : 'en-US';
+  u.rate = 0.88;
+  u.pitch = 1.0;
+  if (btn) {
+    btn.textContent = '🔊 再生中...';
+    u.onend = () => { btn.textContent = '🔊 読み上げ'; };
+  }
+  speechSynthesis.speak(u);
+}
+
+// ════════════════════════════════════════
+//  COPY
+// ════════════════════════════════════════
+function copyText(text, btn) {
+  const fallback = () => {
+    const el = document.createElement('textarea');
+    el.value = text; el.style.position = 'fixed'; el.style.opacity = '0';
+    document.body.appendChild(el); el.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(el);
+  };
+
+  const done = () => {
+    showToast('コピーしました！');
+    if (btn) {
+      btn.classList.add('copy-ok');
+      btn.textContent = '✓ コピー済み';
+      setTimeout(() => { btn.classList.remove('copy-ok'); btn.textContent = '📋 コピー'; }, 2000);
     }
-  });
+  };
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(done).catch(() => { fallback(); done(); });
+  } else { fallback(); done(); }
 }
 
-function renderExBreakdown() {
-  const tots = exTotals();
-  const sorted = Object.entries(tots).sort((a,b)=>b[1]-a[1]);
-  const max = sorted[0]?.[1] || 1;
-
-  document.getElementById('exBreakdown').innerHTML = sorted.length
-    ? sorted.map(([name,cnt],i) => `
-        <div class="ex-row">
-          <div class="ex-row-name">${esc(name)}</div>
-          <div class="ex-bar-bg">
-            <div class="ex-bar-fill" style="width:${cnt/max*100}%;background:${EX_COLORS[i%EX_COLORS.length]}"></div>
-          </div>
-          <div class="ex-row-cnt">${cnt.toLocaleString()}</div>
-        </div>
-      `).join('')
-    : '<div class="empty">まだデータがありません</div>';
+// ════════════════════════════════════════
+//  HISTORY
+// ════════════════════════════════════════
+function addHistory(text) {
+  history = history.filter(h => h.text !== text);
+  history.unshift({ text, ts: Date.now(), lang, cat: category });
+  if (history.length > 20) history.length = 20;
+  localStorage.setItem('jp-en-hist', JSON.stringify(history));
+  renderHistory();
 }
 
-function renderLvGrid() {
-  const tot = totalReps();
-  const curLv = levelOf(tot);
-  document.getElementById('lvGrid').innerHTML = LV_THRESH.map((_,i) => {
-    const lv = i+1;
-    const cls = lv < curLv ? 'done' : lv === curLv ? 'now' : 'lock';
-    const tip = LV_THRESH[i].toLocaleString()+' reps';
-    return `<div class="lv-pip ${cls}" title="${tip}">${lv}</div>`;
+function clearHistory() {
+  history = [];
+  localStorage.removeItem('jp-en-hist');
+  renderHistory();
+}
+
+function deleteHistoryItem(i) {
+  history.splice(i, 1);
+  localStorage.setItem('jp-en-hist', JSON.stringify(history));
+  renderHistory();
+}
+
+function reuseHistory(i) {
+  const h = history[i];
+  setLang(h.lang);
+  // activate category button
+  const btn = document.querySelector(`.cat-btn[data-cat="${h.cat}"]`);
+  if (btn) setCat(btn);
+  document.getElementById('inputText').value = h.text;
+  onInputChange();
+  doConvert();
+}
+
+function renderHistory() {
+  const el = document.getElementById('histArea');
+  if (!history.length) {
+    el.innerHTML = '<div class="hist-empty">履歴はありません</div>';
+    return;
+  }
+  el.innerHTML = history.map((h, i) => {
+    const catLabels = {daily:'日常会話', travel:'旅行', work:'仕事', hospitality:'接客', sns:'SNS/DM'};
+    const langLabel = h.lang === 'ja' ? '🇯🇵' : '🇺🇸';
+    return `<div class="hist-item" onclick="reuseHistory(${i})">
+      <div class="hist-left">
+        <div class="hist-text">${esc(h.text)}</div>
+        <div class="hist-meta">${langLabel} ${catLabels[h.cat] || ''}</div>
+      </div>
+      <div class="hist-time">${timeAgo(h.ts)}</div>
+      <button class="hist-del" onclick="event.stopPropagation(); deleteHistoryItem(${i})" aria-label="この履歴を削除">✕</button>
+    </div>`;
   }).join('');
 }
 
-// ── EXERCISE LIST ──
-function renderExList() {
-  const el = document.getElementById('exList');
-  if(!db.exercises.length) {
-    el.innerHTML = '<div class="empty">種目が登録されていません</div>'; return;
-  }
-  const tots = exTotals();
-  el.innerHTML = db.exercises.map((ex,i) => `
-    <span class="ex-chip">
-      <span>${esc(ex)}</span>
-      <span class="ex-cnt">${(tots[ex]||0).toLocaleString()} reps</span>
-      <button class="btn-del" data-del-ex="${i}">✕</button>
-    </span>
-  `).join('');
+function timeAgo(ts) {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 60)    return 'たった今';
+  if (s < 3600)  return Math.floor(s / 60) + '分前';
+  if (s < 86400) return Math.floor(s / 3600) + '時間前';
+  return Math.floor(s / 86400) + '日前';
 }
 
-function updateExSel() {
-  const sel = document.getElementById('exSel');
-  const cur = sel.value;
-  sel.innerHTML = db.exercises.map(ex => `<option value="${esc(ex)}">${esc(ex)}</option>`).join('');
-  if(cur && db.exercises.includes(cur)) sel.value = cur;
+// ════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
 }
 
-// ── ACTIONS ──
-function addWorkout() {
-  const ex   = document.getElementById('exSel').value;
-  const sets = parseInt(document.getElementById('setsIn').value)||0;
-  const reps = parseInt(document.getElementById('repsIn').value)||0;
-  if(!ex||sets<1||reps<1) { toast('⚠️ 値を確認してください'); return; }
-
-  const prevLv = levelOf(totalReps());
-  if(!db.logs[curDate]) db.logs[curDate] = [];
-  db.logs[curDate].push({exercise:ex, sets, reps});
-  save();
-  const newLv = levelOf(totalReps());
-
-  renderSessions();
-  updateHeader();
-  renderMission();
-  showRepsPop(sets * reps);
-
-  if(newLv > prevLv) { showLvUp(newLv); toast(`🎉 LEVEL UP！ LV.${newLv} に到達！`); }
-  else toast(`✅ ${ex}  ${sets}×${reps} を記録しました`);
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('visible'), 2200);
 }
 
-function deleteWorkout(idx) {
-  if(!db.logs[curDate]) return;
-  db.logs[curDate].splice(idx, 1);
-  if(!db.logs[curDate].length) delete db.logs[curDate];
-  save(); renderSessions(); updateHeader();
+// ════════════════════════════════════════
+//  PWA: SERVICE WORKER
+// ════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
 }
 
-function addExercise() {
-  const inp = document.getElementById('newExIn');
-  const name = inp.value.trim();
-  if(!name) return;
-  if(db.exercises.includes(name)) { toast('⚠️ すでに登録されています'); return; }
-  db.exercises.push(name); save();
-  inp.value = '';
-  renderExList(); updateExSel();
-  toast(`✅ "${name}" を追加しました`);
-}
-
-function deleteExercise(idx) {
-  db.exercises.splice(idx, 1); save();
-  renderExList(); updateExSel();
-}
-
-// ── REPS POP ──
-function showRepsPop(added) {
-  const btn = document.getElementById('addBtn');
-  const rect = btn.getBoundingClientRect();
-  const el = document.createElement('div');
-  el.className = 'reps-pop';
-  el.textContent = '+' + added.toLocaleString() + ' REPS';
-  el.style.left = (rect.left + rect.width / 2 - 55) + 'px';
-  el.style.top  = (rect.top + window.scrollY - 10) + 'px';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1300);
-}
-
-// ── LV UP OVERLAY ──
-function showLvUp(lv) {
-  const el = document.createElement('div');
-  el.className = 'lvup-overlay';
-  el.innerHTML = `<div class="lvup-text">LV.${lv} UP!</div><div class="lvup-sub">LEVEL ACHIEVED</div>`;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2900);
-}
-
-// ── MISSION ──
-function getMission() {
-  const day = Math.floor(Date.now() / 86400000);
-  const exs = db.exercises.length ? db.exercises : DEFAULT_EX;
-  const ex = exs[day % exs.length];
-  const targets = [30, 50, 60, 80, 100];
-  const target = targets[day % targets.length];
-  return { ex, target };
-}
-
-function renderMission() {
-  const { ex, target } = getMission();
-  const today = todayStr();
-  const done = (db.logs[today] || [])
-    .filter(e => e.exercise === ex)
-    .reduce((s, e) => s + e.sets * e.reps, 0);
-  const pct = Math.min(Math.round(done / target * 100), 100);
-  const cleared = done >= target;
-
-  document.getElementById('missionEx').textContent = ex;
-  document.getElementById('missionTarget').textContent = target;
-  document.getElementById('missionDone').textContent = done;
-  document.getElementById('missionFill').style.width = pct + '%';
-  document.getElementById('missionPct').textContent = pct + '%';
-  document.getElementById('missionStatus').textContent = cleared ? '✓ CLEAR!' : '';
-}
-
-// ── TOAST ──
-let toastTm;
-function toast(msg) {
-  document.querySelector('.toast')?.remove();
-  clearTimeout(toastTm);
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t);
-  toastTm = setTimeout(() => {
-    t.style.transition = 'all .3s'; t.style.opacity = '0'; t.style.transform = 'translateY(12px)';
-    setTimeout(() => t.remove(), 310);
-  }, 3000);
-}
-
-// ── TAB SWITCH ──
-const TABS = ['today','history','stats','exercises'];
-function switchTab(name) {
-  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.nb').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-'+name).classList.add('active');
-  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
-
-  if(name==='history')   renderHistory();
-  if(name==='stats')     renderStats();
-  if(name==='exercises') renderExList();
-}
-
-// ── EVENTS ──
-document.querySelectorAll('.nb').forEach(btn => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-});
-
-document.getElementById('prevDay').addEventListener('click', () => {
-  const d = new Date(curDate+'T00:00:00'); d.setDate(d.getDate()-1);
-  curDate = d.toISOString().split('T')[0];
-  updateDateDisp(); renderSessions(); updateHeader();
-});
-document.getElementById('nextDay').addEventListener('click', () => {
-  const d = new Date(curDate+'T00:00:00'); d.setDate(d.getDate()+1);
-  curDate = d.toISOString().split('T')[0];
-  updateDateDisp(); renderSessions(); updateHeader();
-});
-
-document.getElementById('addBtn').addEventListener('click', addWorkout);
-['setsIn','repsIn'].forEach(id => {
-  document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') addWorkout(); });
-});
-
-document.getElementById('addExBtn').addEventListener('click', addExercise);
-document.getElementById('newExIn').addEventListener('keydown', e => { if(e.key==='Enter') addExercise(); });
-
-// event delegation for delete buttons
-document.getElementById('sessionList').addEventListener('click', e => {
-  const btn = e.target.closest('[data-del]');
-  if(btn) deleteWorkout(parseInt(btn.dataset.del));
-});
-document.getElementById('exList').addEventListener('click', e => {
-  const btn = e.target.closest('[data-del-ex]');
-  if(btn) deleteExercise(parseInt(btn.dataset.delEx));
-});
-
-// ── INIT ──
-load();
-updateHeader();
-updateDateDisp();
-updateExSel();
-renderSessions();
-renderMission();
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+renderHistory();
 </script>
 </body>
 </html>

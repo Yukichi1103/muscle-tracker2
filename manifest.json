@@ -1,0 +1,20 @@
+{
+  "name": "日英フレーズ変換ツール",
+  "short_name": "フレーズ変換",
+  "description": "音声・テキストで日本語と英語のフレーズを相互変換するツール",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f2ff",
+  "theme_color": "#5b5ef4",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
